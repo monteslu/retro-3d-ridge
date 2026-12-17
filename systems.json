@@ -1,0 +1,90 @@
+{
+  "atari2600": {
+    "fps": 59.91999816894531,
+    "stepFrames": 16,
+    "stepSeconds": 0.26702270508900494,
+    "views": 16,
+    "framesPerView": 15,
+    "fullTurnSeconds": 4.005340576335074,
+    "sha256": "7e6203513c14b1685be6d01ab46e8f53ef1a83354ea7df4ee994fd166c7059b9",
+    "controls": "Joystick moves, Fire jumps, Fire + Left/Right turns, Reset restarts. Only the nearest remaining crystal is shown.",
+    "format": "bin"
+  },
+  "nes": {
+    "fps": 60.099826520671044,
+    "stepFrames": 8,
+    "stepSeconds": 0.133111865094127,
+    "views": 60,
+    "framesPerView": 4,
+    "fullTurnSeconds": 3.99335595282381,
+    "sha256": "0ab409621f323cec0305195e1de1714475b0c1fc22ea639f5b9ff68e89130bba",
+    "controls": "D-pad moves, A jumps, B turns, Left+B reverses, Start resets.",
+    "format": "nes"
+  },
+  "snes": {
+    "fps": 60.098811862348406,
+    "stepFrames": 16,
+    "stepSeconds": 0.2662282248881515,
+    "views": 60,
+    "framesPerView": 3,
+    "fullTurnSeconds": 2.995067529991705,
+    "sha256": "b4c93b3aca34077e729235be668324c921e922bc3a0ce761ddc1376fd45dbdcb",
+    "controls": "D-pad moves, A jumps, B or R turns, L reverses, Start resets.",
+    "format": "sfc"
+  },
+  "gbc": {
+    "fps": 59.72750056960583,
+    "stepFrames": 8,
+    "stepSeconds": 0.133941650390625,
+    "views": 64,
+    "framesPerView": 4,
+    "fullTurnSeconds": 4.2861328125,
+    "sha256": "8adff5f2952a3fa155b3a595db5ac8b810133841057d068345719ac34d3b3a52",
+    "controls": "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
+    "format": "gbc"
+  },
+  "atari7800": {
+    "fps": 60,
+    "stepFrames": 16,
+    "stepSeconds": 0.26666666666666666,
+    "views": 30,
+    "framesPerView": 8,
+    "fullTurnSeconds": 4,
+    "sha256": "1caf95a958cf15b6f3c97b36d0ddf1bb27881346d9c1234f532ff888419dc720",
+    "controls": "D-pad moves, A jumps, B turns, Left+B reverses, A+B resets.",
+    "format": "a78"
+  },
+  "pce": {
+    "fps": 59.82,
+    "stepFrames": 8,
+    "stepSeconds": 0.13373453694416584,
+    "views": 60,
+    "framesPerView": 3,
+    "fullTurnSeconds": 3.009027081243731,
+    "sha256": "639e947c88b284d31b046c089cf3c9294e3097cc5987e8c42a7b6cf9b9c3a5fc",
+    "controls": "D-pad moves, I (A) jumps, II (B) rotates, Left + II reverses rotation. Run resets. Collect seven crystals.",
+    "format": "pce"
+  },
+  "c64": {
+    "fps": 50.124542236328125,
+    "stepFrames": 8,
+    "stepSeconds": 0.1596024550664513,
+    "views": 60,
+    "framesPerView": 3,
+    "fullTurnSeconds": 3.591055238995154,
+    "sha256": "3b85780d0c54d18e907ff73b38023b4ca8570f3b5fea203d38a70230b2969517",
+    "controls": "Joystick port 2 moves, Fire (B) jumps, Fire + Down rotates, add Left to reverse. After seven crystals, Fire + Up resets.",
+    "format": "crt"
+  },
+  "genesis": {
+    "fps": 59.92274340431231,
+    "stepFrames": 8,
+    "stepSeconds": 0.13350523600066488,
+    "views": 64,
+    "framesPerView": 5,
+    "fullTurnSeconds": 5.340209440026595,
+    "sha256": "11c280956f145e8590dcfdd2f2c9256e13c68fb3159b814f0862ff7401c8406c",
+    "controls": "D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.",
+    "format": "bin"
+  }
+}

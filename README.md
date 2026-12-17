@@ -1,0 +1,128 @@
+# Ridge
+
+**One fox, seven amber crystals, eight cartridges.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
+
+[Download the cartridges](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-ROMs.zip) · [Gameplay recordings](https://github.com/monteslu/retro-3d-ridge/releases/latest) · [How the camera works](#how-the-camera-works) · [Build with romdev](#build-with-romdev)
+
+| NES | Super NES | Genesis | Game Boy Color |
+|:--:|:--:|:--:|:--:|
+| [![NES gameplay](screenshots/nes/start.png)](screenshots/nes/) | [![Super NES gameplay](screenshots/snes/start.png)](screenshots/snes/) | [![Genesis gameplay](screenshots/genesis/start.png)](screenshots/genesis/) | [![Game Boy Color gameplay](screenshots/gbc/start.png)](screenshots/gbc/) |
+
+| Atari 2600 | Atari 7800 | Commodore 64 | PC Engine |
+|:--:|:--:|:--:|:--:|
+| [![Atari 2600 gameplay](screenshots/atari2600/start.png)](screenshots/atari2600/) | [![Atari 7800 gameplay](screenshots/atari7800/start.png)](screenshots/atari7800/) | [![Commodore 64 gameplay](screenshots/c64/start.png)](screenshots/c64/) | [![PC Engine gameplay](screenshots/pce/start.png)](screenshots/pce/) |
+
+Select any screenshot to see jumping, wading and the completed collection. These are emulator captures from the same valley. Physical consoles and flash cartridges have not been tested.
+
+## Build with romdev
+
+Use Node.js 24 or later. [romdev](https://github.com/monteslu/romdev) supplies the compilers, assemblers and emulators. To build this checkout once romdevtools 0.168.0 is on npm, run
+
+```sh
+npm install
+npm run build -- nes
+npm run build -- snes
+npm test
+```
+
+The NES command writes `build/Ridge-nes.nes` and an editable project in `build/nes/`. Use any target ID in the table below. Run `npm run build` without a target to build all eight. The next build regenerates the contents of `build/`, so keep edits in `src/`.
+
+To run from a romdev source checkout instead, install its workspace dependencies and point `ROMDEVTOOLS_DIR` at the absolute path to its `packages/romdevtools` directory. The runner uses the tool registry in process, one emulator at a time.
+
+### Generate a fresh game from your coding agent
+
+With romdevtools 0.168.0 or newer, you can start without cloning this repository. Ask your agent to call the following romdev tools. Use a new absolute directory on the machine running romdev.
+
+```js
+const game = await encodeArt({
+  stage: "scene3d", sceneMode: "ridge", intent: "homebrew",
+  platform: "nes", outputDir: "/tmp/my-first-ridge"
+})
+await loadMedia(game.loadMedia)
+await frame({op: "stepAndShot", frames: 150, inline: true})
+await input({op: "sequence", steps: [
+  {frames: 60, input: {ports: [{b: true}]}},
+  {frames: 8, input: {ports: [{}]}}
+]})
+await frame({op: "screenshot", inline: true})
+```
+
+These are tool calls in agent pseudocode. Read `game.controls` before trying a different target. Change the generated native source and call `build(game.build)` to assemble it again. Load the returned `outputPath` to play your edit. For terrain changes, modify `.ridge/orchard.js` in the exported directory and run `node .ridge/bake.js ../new-valley` there. This writes another project using the templates in `.ridge`. Use a fresh destination so you can compare your changes.
+
+## How the camera works
+
+1. [The orchard](src/orchard.js) samples a height field, a winding river and tree canopies. A depth buffer records which surface is closest from each camera angle. Try changing the bends in `river(z)` and rebuilding one system.
+2. [The projection tables](src/world.js) place each walkable cell of the 32 × 32 grid on screen. Depth samples mark the parts of the fox hidden by the hillside or a tree. The [fox model](src/art.js) supplies directional poses for several platforms.
+3. Each generator converts the views to the target’s palettes, tile patterns or playfield data. The cartridge stores those views and projections. During play it selects a camera angle, follows the player, checks slopes and pickups and draws the visible parts of the fox. The waterline covers his feet until he jumps.
+4. Finite angles and coarse masks have visible tradeoffs. Steep banks can show steps, and a tree edge can hide several pixels at once. The table gives measured emulator timing while holding the turn control.
+
+| Target and generator | Video hardware or cartridge | Views | Frames/view | Full turn | Frames/step |
+|---|---|---:|---:|---:|---:|
+| [`nes`](src/nes.js) | MMC5 | 60 | 4 | 3.99 s | 8 |
+| [`snes`](src/snes.js) | Super FX | 60 | 3 | 3.00 s | 16 |
+| [`genesis`](src/genesis.js) | 68000 + VDP | 64 | 5 | 5.34 s | 8 |
+| [`gbc`](src/gbc.js) | MBC5 | 64 | 4 | 4.29 s | 8 |
+| [`atari2600`](src/atari2600.js) | 3F + TIA | 16 | 15 | 4.01 s | 16 |
+| [`atari7800`](src/atari7800.js) | SOUPER | 30 | 8 | 4.00 s | 16 |
+| [`c64`](src/c64.js) | EasyFlash | 60 | 3 | 3.59 s | 8 |
+| [`pce`](src/pce.js) | HuCard | 60 | 3 | 3.01 s | 8 |
+
+## Controls and implementation
+
+### NES
+
+D-pad moves, A jumps, B turns, Left+B reverses, Start resets.
+
+MMC5 extended attributes let each background cell choose a palette and pattern bank. The camera streams a window across a 768 × 512 map. [Native code](src/nes-main.s) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-nes.mp4)
+
+### Super NES
+
+D-pad moves, A jumps, B or R turns, L reverses, Start resets.
+
+The Super FX chip interpolates the fox’s position. DMA fills an inactive tilemap, then swaps in 128 high-detail tiles to preserve edges. [Native code](src/snes.asm) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-snes.mp4)
+
+### Genesis
+
+D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.
+
+The VDP fills a second set of patterns and latches scrolling and the map together. Four palettes separate foliage, water, banks and characters. [Native code](src/genesis.c) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-genesis.mp4)
+
+### Game Boy Color
+
+D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.
+
+MBC5 selects the view. Transfers fill alternate VRAM banks and tilemaps. The fox uses hand-drawn 16 × 24 poses. [Native code](src/gbc.asm) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-gbc.mp4)
+
+### Atari 2600
+
+Joystick moves, Fire jumps, Fire + Left/Right turns, Reset restarts. Only the nearest remaining crystal is shown.
+
+A 3F cartridge feeds a scanline-timed playfield. The camera follows vertically. One player sprite draws the fox and the second marks the nearest remaining crystal. Select 3F manually if your emulator does not recognize the 88 KiB image. [Native code](src/atari2600.asm) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-atari2600.mp4)
+
+### Atari 7800
+
+D-pad moves, A jumps, B turns, Left+B reverses, A+B resets.
+
+MARIA reads alternating display lists from cartridge RAM. The game uses 512 RAM tiles and another 256 patterns in fixed ROM. Use an emulator with SOUPER support. [Native code](src/atari7800.s) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-atari7800.mp4)
+
+### Commodore 64
+
+Joystick port 2 moves, Fire (B) jumps, Fire + Down rotates, add Left to reverse. After seven crystals, Fire + Up resets.
+
+The 6510 switches ROM banks and updates two VIC-II screen pages. A shared 256-character set draws the hills. Use joystick port 2. [Native code](src/c64.s) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-c64.mp4)
+
+### PC Engine
+
+D-pad moves, I (A) jumps, II (B) rotates, Left + II reverses rotation. Run resets. Collect seven crystals.
+
+The HuC6280 maps view data from the HuCard and transfers a new tilemap to the inactive part of video memory. [Native code](src/pce.s) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-pce.mp4)
+
+See [the shared 6502 logic](src/c64-pce.s) for C64 and PC Engine. On NES, [scrolling](src/nes-scroll.s) and [character drawing](src/nes-actors.s) are separate modules.
+
+## Check a build
+
+`npm test` rebuilds every target and compares SHA-256 hashes with [systems.json](systems.json). It plays a 107-step route with controller input, verifies all seven pickups in RAM or the Genesis sprite table and saves a finish screenshot per system. To check just one original cartridge, run `node scripts/build.js nes --verify`. A deliberate edit will change the reference hash.
+
+## Credits
+
+The NES experiment was inspired by [Benj Edwards’ BX3D demonstration](https://www.bxfoundry.com/bx3d/). Ridge uses its own game, landscape, art and implementations. Source and game assets are available under the [MIT license](LICENSE).

@@ -1,0 +1,13 @@
+{
+  "name": "retro-3d-ridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node scripts/build.js all --verify"
+  },
+  "devDependencies": {"romdevtools": "0.168.0"},
+  "license": "MIT"
+}
