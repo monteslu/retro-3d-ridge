@@ -73,7 +73,8 @@ To run from a romdev source checkout instead, install its workspace dependencies
 1. [The orchard](src/orchard.js) samples a height field, a winding river and tree canopies. A depth buffer records which surface is closest from each camera angle. Try changing the bends in `river(z)` and rebuilding one system.
 2. [The projection tables](src/world.js) place each walkable cell of the 32 × 32 grid on screen. Depth samples mark the parts of the fox hidden by the hillside or a tree. The [fox model](src/art.js) supplies directional poses for several platforms.
 3. Each generator converts the views to the target’s palettes, tile patterns or playfield data. The cartridge stores those views and projections. During play it selects a camera angle, follows the player, checks slopes and pickups and draws the visible parts of the fox. The waterline covers his feet until he jumps.
-4. Finite angles and coarse masks have visible tradeoffs. Steep banks can show steps, and a tree edge can hide several pixels at once. The table gives measured emulator timing while holding the turn control.
+4. On SNES and Genesis, the [shoreline filter](src/shore.js) measures how much of each pixel is underwater before reducing the scene to 16-color tiles. Two blue-green shades soften the riverbanks. Reflections use valley coordinates so they rotate with the water.
+5. Finite angles and coarse masks have visible tradeoffs. Steep banks can show steps, and a tree edge can hide several pixels at once. The table gives measured emulator timing while holding the turn control.
 
 | Target and generator | Video hardware or cartridge | Views | Frames/view | Full turn | Frames/step |
 |---|---|---:|---:|---:|---:|

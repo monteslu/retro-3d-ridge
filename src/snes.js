@@ -1,3 +1,4 @@
+import { landscape, shoreValue, shoreIndex } from "./shore.js";
 import { readFileSync } from "node:fs";
 const sourceFile = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 import { view, fox, heights, points, cell } from "./world.js";
@@ -9,7 +10,8 @@ function bake() {
   const groups = [[], [], []];
   const pix = new Uint8Array(60 * 4096 * 64);
   for (let n = 0; n < 60; n++) {
-    const { light, project } = view(n, 60);
+    const { light, project } = view(n, 60, true);
+    const pixels = landscape(light, 512);
     const bank = Buffer.alloc(20480);
     banks.push(bank);
     project.forEach((p, i) => {
@@ -24,28 +26,14 @@ function bake() {
         const id = n * 4096 + ((y & 32) << 6) + ((x & 32) << 5) + (y % 32) * 32 + (x % 32);
         let water = 0;
         for (let k = 0; k < 64; k++) {
-          const j = (8 * y + (k >> 3)) * 768 + 12 * x + Math.floor((k % 8) * 1.5);
-          const l = light[j];
-          let sum = l * 4,
-            w = 4;
-          for (const shift of [-768, 768, -1, 1]) {
-            const t = light[j + shift];
-            if (t * l > 0) {
-              sum += t;
-              w++;
-            }
-          }
-          const d = sum / w;
-          water += d < 0;
-          pix[id * 64 + k] =
-            d < 0
-              ? 16 + Math.max(1, Math.min(15, Math.round(7 + (Math.abs(d) - 1.3) * 4)))
-              : 1 + Math.round(d * 2.8);
+          const v = pixels[(8 * y + (k >> 3)) * 512 + 8 * x + (k % 8)];
+          water += v >= 32 ? 0.5 : v > 16 ? 1 : 0;
+          pix[id * 64 + k] = v;
         }
         const g = water === 0 ? 0 : water === 64 ? 1 : 2;
         if (g === 2)
           for (let j = id * 64; j < id * 64 + 64; j++)
-            pix[j] = pix[j] > 16 ? 27 + Math.floor((pix[j] - 16) / 3.1) : Math.ceil((pix[j] * 2) / 3);
+            pix[j] = shoreValue(pix[j]);
         // Canonicalize both axes. SNES flip bits restore orientation without sacrificing tile diversity.
         let dx = 0,
           dy = 0;
@@ -115,15 +103,13 @@ function bake() {
     templates[pal].push(shape);
   }
   const templates = [[], [], []];
-  groups.forEach((ids, i) => split(ids, [520, 85, 291][i], i));
+  groups.forEach((ids, i) => split(ids, [525, 65, 306][i], i));
   function putTile(dst, off, src, pal) {
     for (let k = 0; k < 64; k++) {
       const v =
         pal === 1
           ? Math.round(src[k]) - 16
-          : pal === 2 && src[k] >= 16
-            ? Math.max(11, Math.min(15, Math.round(src[k]) - 16))
-            : Math.min(pal === 2 ? 10 : 15, Math.round(src[k]));
+          : pal === 2 ? shoreIndex(src[k]) : Math.round(src[k]);
       for (let p = 0; p < 4; p++)
         dst[off + 2 * (k >> 3) + (p >> 1) * 16 + (p % 2)] |= ((v >> p) & 1) << (7 - (k % 8));
     }
@@ -168,7 +154,7 @@ function bake() {
       const addr = 2 * (id % 4096);
       const attr = 1024 * g + flips[id];
       banks[id >> 12].writeUInt16LE(pick + attr, addr);
-      if (best > 0) worst[id >> 12].push({ id, attr, addr, g, score: best * (g === 2 ? 0.12 : 1) });
+      if (best > 0) worst[id >> 12].push({ id, attr, addr, g, score: best * (g === 2 ? 0.06 : 1) });
     }
   }
   // Each view replaces its worst matches with exact tiles during the map flip.
@@ -244,8 +230,9 @@ export function makeProject() {
   }
   pal.push(
     0,
-    ...Array.from({ length: 10 }, (_, i) => pal[1 + Math.round((i * 14) / 9)]),
-    ...Array.from({ length: 5 }, (_, i) => pal[17 + Math.round((i * 14) / 4)]),
+    ...Array.from({ length: 9 }, (_, i) => pal[1 + Math.round((i * 14) / 8)]),
+    rgb(32, 112, 98), rgb(30, 135, 158),
+    ...Array.from({ length: 4 }, (_, i) => pal[20 + i * 2]),
   );
   pal.push(
     0,
