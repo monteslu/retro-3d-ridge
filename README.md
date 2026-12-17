@@ -116,7 +116,7 @@ To run from a romdev source checkout instead, install its workspace dependencies
 
 ### Original Game Boy
 
-D-pad moves, A jumps, B turns, Select reverses and Start resets. MBC5 selects the view bank. A shared dictionary holds 224 four-shade patterns in VRAM. The SM83 copies 192 bytes to the hidden map in each of four vertical blanks, then switches maps and updates the fox. [Handheld code](src/gbc.asm)
+D-pad moves, A jumps, B turns, Select reverses and Start resets. MBC5 selects the view bank. The SM83 keeps 128 shared four-shade patterns and streams 112 angle-specific patterns to the inactive addressing window. Each of four vertical blanks carries 192 map bytes. During horizontal blanks, four bytes at a time replace the hidden tile patterns. The display switches both together on frame five. [Handheld code](src/gbc.asm)
 
 ### Amiga 500
 

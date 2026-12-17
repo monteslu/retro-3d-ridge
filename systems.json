@@ -94,7 +94,7 @@
     "views": 64,
     "framesPerView": 5,
     "fullTurnSeconds": 5.357666015625,
-    "sha256": "d129c5bd06592806d3637a98044693fa7c85352ceffd0ff0fad276a6a718e50c",
+    "sha256": "519fb04978ba6cca1d2e5f87a2095d5fea073001dd8ff87ca1fd84d647dcf6f9",
     "controls": "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
     "format": "gb"
   },
@@ -105,7 +105,7 @@
     "views": 32,
     "framesPerView": 8.84375,
     "fullTurnSeconds": 5.66,
-    "sha256": "a0099da88302b00dffcfc3d9a93998e4daa2b25de49658b3c5089f8289706ea5",
+    "sha256": "460d293da663116885150539ed781f0698277914f0152038b0cffce73f6561fc",
     "controls": "Joystick moves, Fire jumps, Fire + Right/Left rotates, Fire + Down restarts.",
     "format": "adf"
   }

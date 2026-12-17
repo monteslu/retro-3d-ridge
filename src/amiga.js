@@ -1,3 +1,4 @@
+import {match,joinEdges} from "./fit.js";
 import {readFile} from "node:fs/promises";
 import {view,fox,points,cell,heights} from "./world.js";
 import {quantize} from "./ridge-tiles.js";
@@ -31,7 +32,10 @@ export async function makeProject(){
     }
   }
   const atlas=Buffer.alloc(32768);
-  quantize(tiles,1024).forEach((tile,i)=>{
+  const table=quantize(tiles,1024);
+  for(const tile of tiles)tile.id=match(tile,table).id;
+  for(let i=0;i<tiles.length;i+=1536)joinEdges(tiles.slice(i,i+1536),table,48);
+  table.forEach((tile,i)=>{
     tile.forEach((v,j)=>{
       const c=v<66?1+Math.min(3,Math.floor(v/16)):5+Math.min(6,Math.max(0,Math.round((v-80)/15)));
       for(let p=0;p<4;p++)atlas[i*32+(j>>3)*4+p]|=(c>>p&1)<<(7-(j&7));

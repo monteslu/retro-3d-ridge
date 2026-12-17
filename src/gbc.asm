@@ -25,8 +25,8 @@ IF DEF(DMG)
  ld a,$2c
  ldh [$ff48],a
  ld hl,Patterns
- ld de,$8200
- ld bc,3584
+ ld de,$8800
+ ld bc,2048
  call Copy
  xor a
 ELSE
@@ -99,8 +99,8 @@ Refresh:
  inc a
  ld [$2000],a
 IF DEF(DMG)
- ; Fill the invisible background in four VBlanks. Each block costs
- ; 3840 clocks plus boundary handling, under the DMG 4560-clock limit.
+ ; Four 192-byte map bursts during blanking. Then use 112 HBlanks
+ ; per frame to stage 28 patterns in the other LCDC addressing window.
  ld a,[$c017]
  xor 1
  ld [$c017],a
@@ -110,7 +110,14 @@ IF DEF(DMG)
  ld d,a
  ld e,0
  ld hl,$4000
- ld b,4
+ ld a,4
+ ld [$c030],a
+ ld a,[$c017]
+ swap a
+ add $81
+ ld [$c031],a
+ xor a
+ ld [$c032],a
 .part
  call WaitVBlank
  REPT 3
@@ -125,10 +132,51 @@ IF DEF(DMG)
  ENDR
  push hl
  push de
+ ld a,[$c031]
+ ld d,a
+ ld a,[$c032]
+ ld e,a
+ ld hl,$4300
+ ld a,[$c030]
+ ld c,a
+ ld a,4
+ sub c
+ ld bc,448
+ jr z,.ready
+.offset
+ add hl,bc
+ dec a
+ jr nz,.offset
+.ready
+ ld b,112
+ ; Synchronize to transfer, then wait for mode 0. Four writes
+ ; (96 clocks) complete before the next line's pixel transfer.
+.transfer
+ ldh a,[$ff41]
+ and 3
+ cp 3
+ jr nz,.transfer
+.hblank
+ ldh a,[$ff41]
+ and 2
+ jr nz,.hblank
+ REPT 4
+  ld a,[hli]
+  ld [de],a
+  inc de
+ ENDR
+ dec b
+ jr nz,.transfer
+ ld a,d
+ ld [$c031],a
+ ld a,e
+ ld [$c032],a
  call Music
  pop de
  pop hl
- dec b
+ ld a,[$c030]
+ dec a
+ ld [$c030],a
  jp nz,.part
 ELSE
  dec a
@@ -172,7 +220,11 @@ Loop:
  or a
  ld a,$93
  jr z,.flip
+IF DEF(DMG)
+ ld a,$8b
+ELSE
  ld a,$9b
+ENDC
 .flip
  ldh [$ff40],a
  ld a,[$c019]
