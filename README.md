@@ -2,6 +2,8 @@
 
 **One fox, seven amber crystals, eight cartridges.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
 
+Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across eight retro systems.
+
 [Download the cartridges](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-ROMs.zip) · [Gameplay recordings](https://github.com/monteslu/retro-3d-ridge/releases/latest) · [How the camera works](#how-the-camera-works) · [Build with romdev](#build-with-romdev)
 
 | NES | Super NES | Genesis | Game Boy Color |
@@ -123,6 +125,6 @@ See [the shared 6502 logic](src/c64-pce.s) for C64 and PC Engine. On NES, [scrol
 
 `npm test` rebuilds every target and compares SHA-256 hashes with [systems.json](systems.json). It plays a 107-step route with controller input, verifies all seven pickups in RAM or the Genesis sprite table and saves a finish screenshot per system. To check just one original cartridge, run `node scripts/build.js nes --verify`. A deliberate edit will change the reference hash.
 
-## Credits
+## License
 
-The NES experiment was inspired by [Benj Edwards’ BX3D demonstration](https://www.bxfoundry.com/bx3d/). Ridge uses its own game, landscape, art and implementations. Source and game assets are available under the [MIT license](LICENSE).
+Ridge’s original source code and game assets are available under the [MIT license](LICENSE).
