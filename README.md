@@ -8,13 +8,23 @@ Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.c
 
 | NES | Super NES | Genesis | Game Boy Color |
 |:--:|:--:|:--:|:--:|
-| [![NES gameplay](screenshots/nes/start.png)](screenshots/nes/) | [![Super NES gameplay](screenshots/snes/start.png)](screenshots/snes/) | [![Genesis gameplay](screenshots/genesis/start.png)](screenshots/genesis/) | [![Game Boy Color gameplay](screenshots/gbc/start.png)](screenshots/gbc/) |
+| [![NES gameplay](screenshots/nes/start.png)](screenshots/nes/) | [![Super NES fox jumping above the river](screenshots/snes/jump.png)](screenshots/snes/) | [![Genesis fox on the ridge after collecting all seven crystals](screenshots/genesis/orbit.png)](screenshots/genesis/) | [![Game Boy Color gameplay](screenshots/gbc/start.png)](screenshots/gbc/) |
 
 | Atari 2600 | Atari 7800 | Commodore 64 | PC Engine |
 |:--:|:--:|:--:|:--:|
 | [![Atari 2600 gameplay](screenshots/atari2600/start.png)](screenshots/atari2600/) | [![Atari 7800 gameplay](screenshots/atari7800/start.png)](screenshots/atari7800/) | [![Commodore 64 gameplay](screenshots/c64/start.png)](screenshots/c64/) | [![PC Engine gameplay](screenshots/pce/start.png)](screenshots/pce/) |
 
-Select any screenshot to see jumping, wading and the completed collection. These are emulator captures from the same valley. Physical consoles and flash cartridges have not been tested.
+Select a platform screenshot above to see jumping, wading and the completed collection. These are emulator captures from the same valley. Physical consoles and flash cartridges have not been tested.
+
+## [Ridge 1.0.2 · River Walk](https://github.com/monteslu/retro-3d-ridge/releases/tag/v1.0.2)
+
+Follow the bend in the river as the camera turns. On Super NES, six palettes now match the grass along the bank to the surrounding hillside, reducing the square patches at the water’s edge.
+
+| Super NES · Wading | Super NES · Quarter turn | Genesis · Crossing the ridge |
+|:--:|:--:|:--:|
+| [![The fox wades across a river bend](screenshots/snes/water.png)](screenshots/snes/water.png) | [![The same crossing after a quarter turn](screenshots/snes/orbit.png)](screenshots/snes/orbit.png) | [![The fox jumps beside the river on Genesis](screenshots/genesis/jump.png)](screenshots/genesis/jump.png) |
+
+Hear *River Walk* on both sound chips. The [Super NES recording (43 seconds)](https://github.com/monteslu/retro-3d-ridge/releases/download/v1.0.2/Ridge-snes.mp4) features softer pickup chimes and a steady beat through camera turns. The [Genesis recording (32 seconds)](https://github.com/monteslu/retro-3d-ridge/releases/download/v1.0.2/Ridge-genesis.mp4) uses six channels of YM2612 FM synthesis.
 
 ## Build with romdev
 
