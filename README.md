@@ -4,7 +4,7 @@
 
 Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across eight retro systems.
 
-[Download the cartridges](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-ROMs.zip) · [Gameplay recordings](https://github.com/monteslu/retro-3d-ridge/releases/latest) · [How the camera works](#how-the-camera-works) · [Build with romdev](#build-with-romdev)
+[Download the cartridges](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-ROMs.zip) · [Gameplay recordings](https://github.com/monteslu/retro-3d-ridge/releases/latest) · [How the camera works](#how-the-camera-works) · [Quick start](#build-with-romdev) · [romdev.org](https://romdev.org/)
 
 | NES | Super NES | Genesis | Game Boy Color |
 |:--:|:--:|:--:|:--:|
@@ -18,22 +18,22 @@ Select any screenshot to see jumping, wading and the completed collection. These
 
 ## Build with romdev
 
-Use Node.js 24 or later. [romdev](https://github.com/monteslu/romdev) supplies the compilers, assemblers and emulators. To build this checkout once romdevtools 0.168.0 is on npm, run
+[romdev](https://romdev.org/) includes the compilers, assemblers and emulators. With Node.js 24 or newer, start the server from any directory.
 
 ```sh
-npm install
-npm run build -- nes
-npm run build -- snes
-npm test
+npx romdevtools
 ```
 
-The NES command writes `build/Ridge-nes.nes` and an editable project in `build/nes/`. Use any target ID in the table below. Run `npm run build` without a target to build all eight. The next build regenerates the contents of `build/`, so keep edits in `src/`.
+Leave it running and paste this into your coding agent. You can generate Ridge without cloning this repository.
 
-To run from a romdev source checkout instead, install its workspace dependencies and point `ROMDEVTOOLS_DIR` at the absolute path to its `packages/romdevtools` directory. The runner uses the tool registry in process, one emulator at a time.
+> Follow https://romdev.org/llms.txt to connect to my running romdev server. Generate Ridge for NES in a new folder, play it, rotate the camera and show me a screenshot. Tell me where you saved the ROM.
 
-### Generate a fresh game from your coding agent
+[Agent setup](https://romdev.org/llms.txt) · [Supported systems](https://romdev.org/systems.html) · [How romdev turns 3D landscapes into tiles](https://romdev.org/features.html#scene3d)
 
-With romdevtools 0.168.0 or newer, you can start without cloning this repository. Ask your agent to call the following romdev tools. Use a new absolute directory on the machine running romdev.
+<details>
+<summary>See the tool calls for generating Ridge</summary>
+
+Ridge requires romdevtools 0.168.0 or newer. Use a fresh absolute output directory on the machine running romdev.
 
 ```js
 const game = await encodeArt({
@@ -50,6 +50,23 @@ await frame({op: "screenshot", inline: true})
 ```
 
 These are tool calls in agent pseudocode. Read `game.controls` before trying a different target. Change the generated native source and call `build(game.build)` to assemble it again. Load the returned `outputPath` to play your edit. For terrain changes, modify `.ridge/orchard.js` in the exported directory and run `node .ridge/bake.js ../new-valley` there. This writes another project using the templates in `.ridge`. Use a fresh destination so you can compare your changes.
+
+</details>
+
+### Rebuild from this repository
+
+After cloning this repository, run these commands in its root directory to build the NES and SNES versions and test all eight systems.
+
+```sh
+npm install
+npm run build -- nes
+npm run build -- snes
+npm test
+```
+
+The NES command writes `build/Ridge-nes.nes` and an editable project in `build/nes/`. Use any target ID in the table below. Run `npm run build` without a target to build all eight. The next build regenerates the contents of `build/`, so keep edits in `src/`.
+
+To run from a romdev source checkout instead, install its workspace dependencies and point `ROMDEVTOOLS_DIR` at the absolute path to its `packages/romdevtools` directory. The runner uses the tool registry in process, one emulator at a time.
 
 ## How the camera works
 
