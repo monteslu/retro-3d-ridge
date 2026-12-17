@@ -22,16 +22,58 @@ static void sprite(s16 x,s16 y,u16 tile){
  u16 *p=sat+(num<<2);
  *p++=y+128;*p++=++num;*p++=0xa000+1152+tile;*p=x+128;
 }
+// River Walk for YM2612. Two parallel modulator/carrier pairs per voice.
+static void fmInit(void){
+ Z80_requestBus(TRUE);
+ YM2612_reset();
+ YM2612_writeReg(0,0x2b,0);
+ for(u16 v=0;v<6;v++){
+  u16 part=v/3,ch=v%3;
+  YM2612_writeReg(part,0xb0+ch,4);
+  YM2612_writeReg(part,0xb4+ch,v==2?0x80:v==3?0x40:0xc0);
+  for(u16 op=0;op<4;op++){
+   u16 reg=ch+4*op,mod=op<2;
+   YM2612_writeReg(part,0x30+reg,mod?(v==1?1:2):1);
+   YM2612_writeReg(part,0x40+reg,mod?(v==1?32:40):(v==0?18:v==1?19:v==5?20:27));
+   YM2612_writeReg(part,0x50+reg,(v==2||v==3)?17:25);
+   YM2612_writeReg(part,0x60+reg,mod?18:14);
+   YM2612_writeReg(part,0x70+reg,v==4?16:10);
+   YM2612_writeReg(part,0x80+reg,0x5a);
+  }
+ }
+ Z80_releaseBus();
+}
+static void note(u16 v,u16 midi){
+ static const u16 f[]={644,682,723,766,811,859,910,964,1022,1083,1147,1215};
+ u16 part=v/3,ch=v%3,key=4*part+ch;
+ u16 freq=((midi/12-1)<<11)|f[midi%12];
+ YM2612_writeReg(0,0x28,key);
+ YM2612_writeReg(part,0xa4+ch,freq>>8);
+ YM2612_writeReg(part,0xa0+ch,freq);
+ YM2612_writeReg(0,0x28,0xf0|key);
+}
 static void music(u16 tick,u16 fx,u16 hop){
- static const u16 notes[]={330,494,587,659,740,587,494,392,294,440,587,659,740,880,740,587,
- 262,392,494,587,659,587,494,392,247,370,440,494,554,494,440,370};
- u16 i=(tick/13)%32,p=tick%13;
- if(!p){PSG_setFrequency(0,notes[i]);PSG_setFrequency(1,notes[i&24]>>1);}
- PSG_setEnvelope(0,7+p/2);
- PSG_setEnvelope(1,9+(tick%52)/9);
- if(fx){PSG_setFrequency(2,notes[(fx/4)&7]*2);PSG_setEnvelope(2,4);}
- else if(hop>19){PSG_setFrequency(2,250+(32-hop)*41);PSG_setEnvelope(2,6);}
- else PSG_setEnvelope(2,15);
+ static const u8 melody[]={
+  66,0,69,71,0,69,66,64,62,0,0,59,62,0,66,0,
+  67,0,66,62,0,59,62,64,64,0,61,0,0,57,61,64,
+  66,0,69,71,0,73,71,69,66,0,64,61,0,0,57,61,
+  62,0,67,66,0,62,59,62,64,0,69,0,64,61,62,0};
+ static const u8 chords[][3]={{38,57,66},{35,54,62},{31,55,59},{33,52,61},
+                               {35,54,62},{30,57,61},{31,55,59},{33,52,61}};
+ static const u8 reward[]={62,66,69,66,64,62,57,62};
+ u16 i=(tick/15)&63,p=tick%15;
+ const u8 *c=chords[i>>3];
+ Z80_requestBus(TRUE);
+ if(!p){
+  if(melody[i])note(0,melody[i]);
+  if(!(i%4)){note(1,c[0]);note(2,c[1]);note(3,c[2]);}
+  else if(i%4==3)note(1,c[0]+7);
+  else if(i%4==2)note(1,c[0]+12);
+ }
+ if(p==7&&(i&1))note(4,c[1+(i%4==1)]);
+ if(fx && !(fx%8))note(5,reward[(8-fx/8)&7]);
+ else if(!fx&&hop==32)note(5,55);
+ Z80_releaseBus();
 }
 static const s16 delta[]={32,33,1,-31,-32,-33,-1,31};
 static const s16 wave[]={0,1,2,2,2,1,0,-1,-2,-2,-2,-1};
@@ -46,6 +88,7 @@ int main(bool hard){
  PAL_setColors(0,palette,64,CPU);
  DMA_doDma(DMA_VRAM,(void*)items,0x91e0,48,2);
  JOY_init();
+ fmInit();
  u16 key=0,tick=0,view=0,target=0,phase=1,found=0,hop=0,fx=0,face=0,walk=0,parity=0;
  s16 pos=498,from=498;
  while(1){

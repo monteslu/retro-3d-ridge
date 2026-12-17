@@ -28,7 +28,7 @@
     "views": 60,
     "framesPerView": 3,
     "fullTurnSeconds": 2.995067529991705,
-    "sha256": "450cb30a987d57ea4c94e834db19989a4baf36e5f0c796771cebd21ae2d78793",
+    "sha256": "0c3e63cbb079f9ac8d7369edb21ce05fa071f67a0bfc83fdba138e27a461cd42",
     "controls": "D-pad moves, A jumps, B or R turns, L reverses, Start resets.",
     "format": "sfc"
   },
@@ -83,7 +83,7 @@
     "views": 64,
     "framesPerView": 5,
     "fullTurnSeconds": 5.340209440026595,
-    "sha256": "d46e3c7551da443f25e8884258335b219be1ae652a3d9076c6385fc992ec5adc",
+    "sha256": "8b876f2b3afbe03ffb3ee54afebc7a9d0054f1fd09a49b3fed5eb3fb4a947255",
     "controls": "D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.",
     "format": "bin"
   }

@@ -1,12 +1,17 @@
-import { landscape, shoreValue, shoreIndex } from "./shore.js";
+import { soundtrack } from "./snes-music.js";
+import { landscape, shoreIndex } from "./shore.js";
 import { readFileSync } from "node:fs";
 const sourceFile = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 import { view, fox, heights, points, cell } from "./world.js";
 import { art } from "./art.js";
+// Each shoreline palette centers nine grass shades on the local lighting.
+const centers = [3, 5, 7, 9, 11, 13];
+const shade = (center, slot) => Math.max(1, Math.min(15, center + slot - 5));
 function bake() {
   const banks = [],
     patterns = Buffer.alloc(32768);
   const flips = new Uint16Array(60 * 4096);
+  const palette = new Uint8Array(flips.length);
   const groups = [[], [], []];
   const pix = new Uint8Array(60 * 4096 * 64);
   for (let n = 0; n < 60; n++) {
@@ -31,9 +36,27 @@ function bake() {
           pix[id * 64 + k] = v;
         }
         const g = water === 0 ? 0 : water === 64 ? 1 : 2;
-        if (g === 2)
-          for (let j = id * 64; j < id * 64 + 64; j++)
-            pix[j] = shoreValue(pix[j]);
+        palette[id] = g;
+        if (g === 2) {
+          // Normalize the land independently of the shape of the river.
+          // Otherwise a sunny bank can inherit the shadow of another bend.
+          let light = 0, count = 0;
+          for (let j = id * 64; j < id * 64 + 64; j++) {
+            if (pix[j] <= 15) {
+              light += pix[j];
+              count++;
+            }
+          }
+          const mean = count ? light / count : 7;
+          const band = Math.max(0, Math.min(5, Math.round((mean - 3) / 2)));
+          palette[id] = 2 + band;
+          for (let j = id * 64; j < id * 64 + 64; j++) {
+            const v = pix[j];
+            pix[j] = v >= 32 ? 9 + (v - 32) * 2
+              : v > 16 ? 28 + Math.max(0, Math.min(3, Math.round((v - 20) / 2)))
+              : Math.max(1, Math.min(9, 5 + centers[band] - v));
+          }
+        }
         // Canonicalize both axes. SNES flip bits restore orientation without sacrificing tile diversity.
         let dx = 0,
           dy = 0;
@@ -152,9 +175,9 @@ function bake() {
         }
       }
       const addr = 2 * (id % 4096);
-      const attr = 1024 * g + flips[id];
+      const attr = 1024 * palette[id] + flips[id];
       banks[id >> 12].writeUInt16LE(pick + attr, addr);
-      if (best > 0) worst[id >> 12].push({ id, attr, addr, g, score: best * (g === 2 ? 0.06 : 1) });
+      if (best > 0) worst[id >> 12].push({ id, attr, addr, g, score: best * (g === 2 ? 0.24 : 1) });
     }
   }
   // Each view replaces its worst matches with exact tiles during the map flip.
@@ -228,12 +251,14 @@ export function makeProject() {
       pal.push(rgb(...colors[i].map((v, k) => v + (colors[i + 1][k] - v) * (u - i))));
     }
   }
-  pal.push(
-    0,
-    ...Array.from({ length: 9 }, (_, i) => pal[1 + Math.round((i * 14) / 8)]),
-    rgb(32, 112, 98), rgb(30, 135, 158),
-    ...Array.from({ length: 4 }, (_, i) => pal[20 + i * 2]),
-  );
+  for (const center of centers) {
+    pal.push(
+      0,
+      ...Array.from({ length: 9 }, (_, i) => pal[shade(center, i + 1)]),
+      rgb(32, 112, 98), rgb(30, 135, 158),
+      ...Array.from({ length: 4 }, (_, i) => pal[20 + i * 2]),
+    );
+  }
   pal.push(
     0,
     ...[
@@ -278,14 +303,6 @@ export function makeProject() {
     "waves",
     Array.from({ length: 8 }, (_, i) => 3 * i + 20),
   );
-  row(
-    "notes",
-    [0, 4, 7, 12, 7, 4, 2, 7, 9, 12, 14, 16, 19, 16, 14, 12].map((t) => Math.round(590 * 2 ** (t / 12))),
-  );
-  row(
-    "bells",
-    [0, 4, 7, 12, 16, 19, 24, 28].map((t) => Math.round(1280 * 2 ** (t / 12))),
-  );
   text += 'icons: incbin "icons.bin"\n';
 
   const files = { "icons.bin": icons, "land.bin": patterns };
@@ -297,7 +314,7 @@ export function makeProject() {
   text += 'org $bd8000\nincbin "land.bin"\norg $bfffff\ndb $ff\n';
   return {
     files,
-    asm: sourceFile("snes.asm") + text,
+    asm: sourceFile("snes.asm") + soundtrack() + text,
     ext: "sfc",
     views: 60,
     controls: "D-pad moves, A jumps, B or R turns, L reverses, Start resets.",

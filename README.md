@@ -99,13 +99,13 @@ MMC5 extended attributes let each background cell choose a palette and pattern b
 
 D-pad moves, A jumps, B or R turns, L reverses, Start resets.
 
-The Super FX chip interpolates the fox’s position. DMA fills an inactive tilemap, then swaps in 128 high-detail tiles to preserve edges. [Native code](src/snes.asm) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-snes.mp4)
+The Super FX chip interpolates the fox’s position. DMA fills an inactive tilemap, then swaps in 128 high-detail tiles to preserve edges. Six shoreline palettes follow the light on the grass. The [SPC700 score](src/snes-music.js) runs independently of the camera, with a separate voice for pickups. [Native code](src/snes.asm) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-snes.mp4)
 
 ### Genesis
 
 D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.
 
-The VDP fills a second set of patterns and latches scrolling and the map together. Four palettes separate foliage, water, banks and characters. [Native code](src/genesis.c) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-genesis.mp4)
+The VDP fills a second set of patterns and latches scrolling and the map together. Four palettes separate foliage, water, banks and characters. The YM2612 plays a six-channel FM arrangement of River Walk. [Native code](src/genesis.c) · [Gameplay with sound](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-genesis.mp4)
 
 ### Game Boy Color
 
