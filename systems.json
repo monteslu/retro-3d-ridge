@@ -86,5 +86,27 @@
     "sha256": "8b876f2b3afbe03ffb3ee54afebc7a9d0054f1fd09a49b3fed5eb3fb4a947255",
     "controls": "D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.",
     "format": "bin"
+  },
+  "gb": {
+    "fps": 59.72750056960583,
+    "stepFrames": 8,
+    "stepSeconds": 0.133941650390625,
+    "views": 64,
+    "framesPerView": 5,
+    "fullTurnSeconds": 5.357666015625,
+    "sha256": "d129c5bd06592806d3637a98044693fa7c85352ceffd0ff0fad276a6a718e50c",
+    "controls": "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
+    "format": "gb"
+  },
+  "amiga": {
+    "fps": 50,
+    "stepFrames": 16,
+    "stepSeconds": 0.32,
+    "views": 32,
+    "framesPerView": 8.84375,
+    "fullTurnSeconds": 5.66,
+    "sha256": "a0099da88302b00dffcfc3d9a93998e4daa2b25de49658b3c5089f8289706ea5",
+    "controls": "Joystick moves, Fire jumps, Fire + Right/Left rotates, Fire + Down restarts.",
+    "format": "adf"
   }
 }

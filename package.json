@@ -8,6 +8,6 @@
     "build": "node scripts/build.js",
     "test": "node scripts/build.js all --verify"
   },
-  "devDependencies": {"romdevtools": "0.168.0"},
+  "devDependencies": {"romdevtools": "0.170.0"},
   "license": "MIT"
 }

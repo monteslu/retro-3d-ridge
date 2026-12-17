@@ -1,10 +1,21 @@
 # Ridge
 
-**One fox, seven amber crystals, eight cartridges.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
+**One fox, seven amber crystals, ten systems.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
 
-Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across eight retro systems.
+Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across ten retro systems.
 
-[Download the cartridges](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-ROMs.zip) · [Gameplay recordings](https://github.com/monteslu/retro-3d-ridge/releases/latest) · [How the camera works](#how-the-camera-works) · [Quick start](#build-with-romdev) · [romdev.org](https://romdev.org/) · [Join the romdev Discord](https://discord.gg/y7fBeNWBrX)
+[Original eight cartridges](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-ROMs.zip) · [Gameplay recordings](https://github.com/monteslu/retro-3d-ridge/releases/latest) · [How the camera works](#how-the-camera-works) · [Quick start](#build-with-romdev) · [romdev.org](https://romdev.org/) · [Join the romdev Discord](https://discord.gg/y7fBeNWBrX)
+
+## Original Game Boy and Amiga 500
+
+| Game Boy · 64 views | Amiga 500 · 32 views |
+|:--:|:--:|
+| [<img src="screenshots/gb/start.png" width="320" alt="Four-shade Game Boy valley">](screenshots/gb/) | [<img src="screenshots/amiga/start.png" width="360" height="287" alt="The fox on the Amiga hillside">](screenshots/amiga/) |
+| [Download Game Boy ROM](downloads/Ridge-gb.gb?raw=1) · [Watch with sound](downloads/Ridge-gb.mp4?raw=1) | [Download Amiga disk](downloads/Ridge-amiga.adf?raw=1) · [Watch with sound](downloads/Ridge-amiga.mp4?raw=1) |
+
+Both ports completed all seven pickups in romdev. Choose a screenshot to see the jump, quarter turn, river crossing and finish. These two builds use the source checkout below with romdevtools 0.170.0. The built-in Ridge generator in that release covers the original eight systems.
+
+## Original eight systems
 
 | NES | Super NES | Genesis | Game Boy Color |
 |:--:|:--:|:--:|:--:|
@@ -65,16 +76,18 @@ These are tool calls in agent pseudocode. Read `game.controls` before trying a d
 
 ### Rebuild from this repository
 
-After cloning this repository, run these commands in its root directory to build the NES and SNES versions and test all eight systems.
+After cloning this repository, run these commands in its root directory to build the NES and SNES versions and test all ten systems.
 
 ```sh
 npm install
 npm run build -- nes
 npm run build -- snes
+npm run build -- gb
+npm run build -- amiga
 npm test
 ```
 
-The NES command writes `build/Ridge-nes.nes` and an editable project in `build/nes/`. Use any target ID in the table below. Run `npm run build` without a target to build all eight. The next build regenerates the contents of `build/`, so keep edits in `src/`.
+The NES command writes `build/Ridge-nes.nes` and an editable project in `build/nes/`. Use any target ID in the table below. Run `npm run build` without a target to build all ten. The next build regenerates the contents of `build/`, so keep edits in `src/`.
 
 To run from a romdev source checkout instead, install its workspace dependencies and point `ROMDEVTOOLS_DIR` at the absolute path to its `packages/romdevtools` directory. The runner uses the tool registry in process, one emulator at a time.
 
@@ -91,6 +104,8 @@ To run from a romdev source checkout instead, install its workspace dependencies
 | [`nes`](src/nes.js) | MMC5 | 60 | 4 | 3.99 s | 8 |
 | [`snes`](src/snes.js) | Super FX | 60 | 3 | 3.00 s | 16 |
 | [`genesis`](src/genesis.js) | 68000 + VDP | 64 | 5 | 5.34 s | 8 |
+| [`gb`](src/gb.js) | MBC5, DMG tilemaps | 64 | 5 | 5.36 s | 8 |
+| [`amiga`](src/amiga.js) | PAL A500, Copper and blitter | 32 | 8–9 | 5.66 s | 16 |
 | [`gbc`](src/gbc.js) | MBC5 | 64 | 4 | 4.29 s | 8 |
 | [`atari2600`](src/atari2600.js) | 3F + TIA | 16 | 15 | 4.01 s | 16 |
 | [`atari7800`](src/atari7800.js) | SOUPER | 30 | 8 | 4.00 s | 16 |
@@ -98,6 +113,16 @@ To run from a romdev source checkout instead, install its workspace dependencies
 | [`pce`](src/pce.js) | HuCard | 60 | 3 | 3.01 s | 8 |
 
 ## Controls and implementation
+
+### Original Game Boy
+
+D-pad moves, A jumps, B turns, Select reverses and Start resets. MBC5 selects the view bank. A shared dictionary holds 224 four-shade patterns in VRAM. The SM83 copies 192 bytes to the hidden map in each of four vertical blanks, then switches maps and updates the fox. [Handheld code](src/gbc.asm)
+
+### Amiga 500
+
+Use the second joystick port (RetroPad 0). Move with the stick, tap fire to jump, hold fire with left or right to orbit and use fire with down to reset. Allow 1,600 PAL frames from cold boot in PUAE. The 68000 expands ten-bit indices into 1,024 planar tile patterns, the blitter copies a scrolling viewport and the Copper swaps display pages. Paula plays the melody and effects. [Game code](src/amiga.c) · [Tile expansion](src/amiga.s)
+
+After building, run `node scripts/play.js gb` or `node scripts/play.js amiga` to test the full turn and every move on the pickup route and refresh the screenshots. Add `--video` for the shorter gameplay recording. The downloadable Amiga video uses 5:4 display metadata for the emulator’s wide pixels.
 
 ### NES
 

@@ -85,8 +85,9 @@ if (platform === "all") {
       await call("input", {
         op: "sequence",
         steps: [
-          step(platform === "c64" ? 250 : 150),
-          ...route().map((dir) =>
+          step(platform === "amiga" ? 1600 : platform === "c64" ? 250 : 150),
+          ...route().flatMap((dir) =>
+            platform === "amiga" ? [step(5,{[dir]:true}),step(15)] :
             step(systems[platform].stepFrames, { [dir]: true }),
           ),
           step(24),
@@ -111,6 +112,8 @@ if (platform === "all") {
           nes: 4,
           snes: 12,
           gbc: 19,
+          gb: 19,
+          amiga: 0x30003,
           atari7800: 150,
           atari2600: 6,
           c64: 67,

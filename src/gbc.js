@@ -193,12 +193,13 @@ function bakeTerrain(n, light, base, data) {
   });
 }
 
-export async function makeProject() {
+export async function makeProject(mono = null) {
   const data = Buffer.alloc(64 * 16384);
   for (let n = 0; n < 64; n++) {
-    const { light, project } = view(n, 64),
+    const { light, project } = view(n, 64, !!mono),
       base = n * 16384;
-    bakeTerrain(n, light, base, data);
+    if (mono) mono.add(light);
+    else bakeTerrain(n, light, base, data);
     for (const [i, p] of project.entries())
       if (p) {
         data[base + 0x2000 + i] = Math.round(p.x / 3);
@@ -380,10 +381,11 @@ export async function makeProject() {
     (await readFile(new URL("gbc.asm", import.meta.url), "utf8")) + tables;
   for (let i = 0; i < 64; i++)
     asm += `\nSECTION "View${i}",ROMX[$4000],BANK[${i + 1}]\n INCBIN "world.bin",${i * 16384},16384\n`;
+  const terrain = mono ? {"patterns.bin":mono.encode(data)} : {"colors.bin":colors};
   return {
-    files: { "world.bin": data, "actors.bin": actors, "colors.bin": colors },
-    asm,
-    ext: "gbc",
+    files: { "world.bin": data, "actors.bin": actors, ...terrain },
+    asm: mono ? "DEF DMG EQU 1\n" + asm : asm,
+    ext: mono ? "gb" : "gbc",
     views: 64,
     controls:
       "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
