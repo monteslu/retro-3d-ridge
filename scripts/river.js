@@ -1,3 +1,4 @@
+import { scoreOffset } from "./targets.js";
 // Camera and waterline checks common to the cartridge ports.
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
@@ -8,7 +9,7 @@ export async function river({ platform, info, step, seq, call, out, video }) {
     jump = md || platform === "c64" ? "b" : "a";
   const circle = info.views * info.framesPerView;
   // Keep the fox clear of the foreground tree in the orbit still.
-  const fraction = ["nes", "atari7800", "lynx"].includes(platform)
+  const fraction = ["nes", "atari7800", "lynx", "gba"].includes(platform)
     ? 0.75
     : 0.25;
   const orbitFrames = Math.round(info.views * fraction) * info.framesPerView;
@@ -30,15 +31,7 @@ export async function river({ platform, info, step, seq, call, out, video }) {
     );
   async function complete() {
     if (!md) {
-      const offset = {
-        nes: 4,
-        snes: 12,
-        gbc: 19,
-        c64: 67,
-        pce: 67,
-        atari7800: 150,
-        lynx: 129,
-      }[platform];
+      const offset = scoreOffset[platform];
       assert.equal((await mem("system_ram", offset, 1))[0], 127);
       return;
     }
@@ -70,7 +63,12 @@ export async function river({ platform, info, step, seq, call, out, video }) {
       steps,
       frames: steps.reduce((n, s) => n + s.frames, 0),
       video: {
-        scale: platform === "gbc" || platform === "lynx" ? 5 : 3,
+        scale:
+          platform === "mac"
+            ? 1
+            : platform === "gbc" || platform === "lynx"
+              ? 5
+              : 3,
         crf: 15,
         preset: "veryfast",
       },
@@ -80,10 +78,12 @@ export async function river({ platform, info, step, seq, call, out, video }) {
   } else {
     await shot("start");
     await seq(...walk.slice(0, 19), step(20));
-    if (platform === "lynx") assert.equal((await mem("system_ram", 0x92, 1))[0], 0);
+    if (platform === "lynx")
+      assert.equal((await mem("system_ram", 0x92, 1))[0], 0);
     await shot("water");
     await seq(step(12, jump));
-    if (platform === "lynx") assert.ok((await mem("system_ram", 0x91, 1))[0] > 0);
+    if (platform === "lynx")
+      assert.ok((await mem("system_ram", 0x91, 1))[0] > 0);
     await shot("jump");
     await seq(step(42), step(orbitFrames, ...turn), step(12));
     await shot("orbit");
@@ -96,6 +96,23 @@ export async function river({ platform, info, step, seq, call, out, video }) {
     await shot("finish");
   }
   await complete();
+  // Check an intermediate angle too. A full turn alone cannot tell a
+  // stationary camera from a working reverse control.
+  if (!video && ["msx", "msx2", "mac", "gba"].includes(platform)) {
+    const isMac = platform === "mac",
+      msx = platform.startsWith("msx");
+    const base = isMac ? 0x20001 : scoreOffset[platform] - 1;
+    const angle = async () => (await mem("system_ram", base, 1))[0];
+    assert.equal(await angle(), 0);
+    await seq(step(circle / 4, "left", "b"), step(24));
+    assert.equal(await angle(), (info.views * 3) / 4);
+    await seq(step((circle * 3) / 4, "left", "b"), step(24));
+    assert.equal(await angle(), 0);
+    await seq(msx ? step(16, "a", "b") : step(16, "start"), step(48));
+    assert.equal((await mem("system_ram", scoreOffset[platform], 1))[0], 0);
+    const cell = await mem("system_ram", isMac ? 0x2000a : base + 2, 2);
+    assert.equal(isMac ? cell.readUInt16BE() : cell.readUInt16LE(), 498);
+  }
   if (platform === "lynx" && !video) {
     const angle = async () => (await mem("system_ram", 0x80, 1))[0];
     assert.equal(await angle(), 0);

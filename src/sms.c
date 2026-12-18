@@ -16,9 +16,11 @@ volatile __at (0xc106) u8 wet;
 volatile __at (0xc107) u8 cover;
 
 static const u8 regs[]={38,128,253,255,255,255,255,0,0,0,255};
+#ifndef GEAR
 static const u8 colors[]={
  0x24,0x34,0x38,0x39,0x29,0x2d,0x00,0x14,0x04,0x18,0x08,0x19,0x1d,0x1e,0x2f,0x3f,
  0x00,0x00,0x07,0x3f,0x0f,0x3d,0x15,0x03,0x1b,0x1f,0,0,0,0,0,0};
+#endif
 static const signed char compass[]={32,33,1,-31,-32,-33,-1,31};
 static const u8 pose[]={8,0,12,4};
 static const u8 arc[]={0,3,5,7,9,11,12,13,14,15,16,16,16,16,16,15,14,13,12,11,9,7,5,3,0};
@@ -212,9 +214,22 @@ static void patch(void){
   __endasm;
  }
 }
+#ifdef GEAR
+// The Game Gear VDP has write-only scroll registers. Keep a shadow
+// for checking the LCD viewport against the banked map in romdev.
+volatile __at (0xc10c) u8 scrollX;
+volatile __at (0xc10d) u8 scrollY;
+#endif
 static void scroll(void){
+#ifdef GEAR
+ scrollX=8-(col0*8+(cameraX&7));
+ scrollY=row0*8+(cameraY&7);
+ reg(8,scrollX);
+ reg(9,scrollY);
+#else
  reg(8,8-(col0*8+(cameraX&7)));
  reg(9,row0*8+(cameraY&7));
+#endif
 }
 static void locate(u8 a){
  page=130+(a>>1);
@@ -267,7 +282,11 @@ static void populate(void){
  cy=((const u16 *)(scene+2048))[j]-cameraY;
  px=cx;py=cy;
  if(!(gems&(1<<i))&&cx>=8&&cx<260&&cy>=6&&cy<205&&!(scene[4096+j]&4))sprite(px-4,py-12-(((frame+i*7)>>4)&1),104);
+#ifdef GEAR
+ sprite(52+i*10,28,(gems&(1<<i))?104:105);
+#else
  sprite(12+i*10,6,(gems&(1<<i))?104:105);
+#endif
  }
  sy[count]=208;
  page=2+angle;
@@ -309,7 +328,7 @@ void main(void){
  __endasm;
  for(i=0;i<11;i++)reg(i,regs[i]);
  ctrl=0;ctrl=192;
- for(i=0;i<32;i++)data=colors[i];
+ for(i=0;i<sizeof colors;i++)data=colors[i];
  page=194;dest(0);
  for(i=0;i<32;i++)block((const u8 *)(0x8000+((u16)i<<8)));
  dest(104*32+8192);

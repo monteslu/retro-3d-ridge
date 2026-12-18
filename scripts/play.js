@@ -1,3 +1,4 @@
+import {target} from "./targets.js";
 // Use romdev's registered tools to play the built media and capture native frames.
 import {server} from "./server.js";
 import {resolve,join} from "node:path";
@@ -7,8 +8,8 @@ import assert from "node:assert/strict";
 import {route,cell,points,heights} from "../src/world.js";
 import systems from "../systems.json" with {type:"json"};
 const platform=process.argv[2], amiga=platform==="amiga", info=systems[platform];
-const riverPorts=["nes","snes","genesis","gbc","c64","atari7800","pce","lynx"];
-if (!["gb","amiga","atari2600","sms",...riverPorts].includes(platform)) throw Error("Unsupported playback target "+platform);
+const riverPorts=["msx","msx2","mac","gba","nes","snes","genesis","gbc","c64","atari7800","pce","lynx"];
+if (!["gb","amiga","atari2600","sms","gg",...riverPorts].includes(platform)) throw Error("Unsupported playback target "+platform);
 const tools=process.env.ROMDEVTOOLS_DIR ? pathToFileURL(resolve(process.env.ROMDEVTOOLS_DIR)+"/") : new URL("./",import.meta.resolve("romdevtools/package.json"));
 const {buildToolRegistry,runTool}=await import(new URL("src/http/tool-registry.js",tools));
 const {clearHost}=await import(new URL("src/mcp/state.js",tools));
@@ -24,7 +25,7 @@ async function call(name,args){
 const step=(frames,...keys)=>({frames,input:{ports:[Object.fromEntries(keys.map(k=>[k,true]))]}});
 const seq=(...steps)=>call("input",{op:"sequence",steps});
 async function state(){
- return (await call("memory",{op:"read",region:"system_ram",offset:platform==="sms"?256:amiga?0x30000:platform==="atari2600"?0:16,length:16,inline:true})).hex;
+ return (await call("memory",{op:"read",region:"system_ram",offset:["sms","gg"].includes(platform)?256:amiga?0x30000:platform==="atari2600"?0:16,length:16,inline:true})).hex;
 }
 async function shot(name){
  console.log(name,await state());
@@ -88,10 +89,11 @@ async function play2600(){
  await shot("finish");
 }
 async function play(){
- await call("loadMedia",{platform,path:resolve("build/Ridge-"+platform+"."+info.format)});
- await seq(step(amiga?1600:platform==="c64"?250:150));
+ const machine=target(platform);
+ await call("loadMedia",{platform:machine.platform,...machine.load,path:resolve("build/Ridge-"+platform+"."+info.format)});
+ await seq(step(machine.boot));
  if(platform==="atari2600")return play2600();
- if(platform==="sms")return playSMS();
+ if(["sms","gg"].includes(platform))return playSMS();
  if(riverPorts.includes(platform)){
    const {river}=await import("./river.js");
    return river({platform,info,step,seq,call,out,video:process.argv.includes("--video")});
@@ -157,7 +159,7 @@ async function playSMS(){
    }
    steps.push(step(75));
    const video=await call("frame",{op:"video",steps,frames:steps.reduce((n,s)=>n+s.frames,0),
-     path:resolve("build/Ridge-sms.mp4"),video:{scale:4,crf:15,preset:"veryfast"}});
+     path:resolve("build/Ridge-"+platform+".mp4"),video:{scale:4,crf:15,preset:"veryfast"}});
    console.log(video.path,video.duration,video.audio?.peak);
    assert.equal(video.audio.silent,false);
    assert.equal((await ram())[1],127);
@@ -165,7 +167,7 @@ async function playSMS(){
  }
  // On a settled frame, check the VDP's wrapping viewport against the
  // source map, including partially visible tiles on the far edges.
- const cart=await readFile(resolve("build/Ridge-sms.sms"));
+ const cart=await readFile(resolve("build/Ridge-"+platform+"."+info.format));
  async function checkCamera(){
    const b=await ram(),angle=b[0],at=b.readUInt16LE(2);
    const x=b.readUInt16LE(8),y=b.readUInt16LE(10);
@@ -174,8 +176,8 @@ async function playSMS(){
    assert.equal(y,Math.max(0,Math.min(319,cart.readUInt16LE(loc+2048)-108)));
    const read=async(region,offset,length)=>Buffer.from((await call("memory",
      {op:"read",region,offset,length,inline:true})).hex,"hex");
-   const regs=await read("sms_vdp_regs",0,11);
-   const map=await read("sms_vram",(regs[2]&2)?0x3800:0x3000,1792);
+   const regs=platform==="gg"?[,,(angle&1)?255:253,,,,,,b[12],b[13]]:await read("sms_vdp_regs",0,11);
+   const map=await read(platform==="gg"?"gg_vram":"sms_vram",(regs[2]&2)?0x3800:0x3000,1792);
    const base=(angle+2)*16384+1536;
    for(let row=y>>3;row<=((y+191)>>3);row++){
      for(let col=(x>>3)+1;col<=((x+255)>>3);col++){
@@ -236,5 +238,5 @@ async function playSMS(){
  const b=await ram();
  assert.equal(b.readUInt16LE(2),cell(points[0]));
  assert.equal(b[1],0);
- console.log("SMS both orbits, jump, cover, water, all pickups and reset passed");
+ console.log(platform,"both orbits, jump, cover, water, all pickups and reset passed");
 }

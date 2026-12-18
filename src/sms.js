@@ -128,11 +128,11 @@ function fit(t, pattern, id) {
     if (!e) break;
   }
 }
-function terrain(data) {
+function terrain(data, camera) {
   const groups = [[], [], []];
   // Train on sixteen evenly spaced views, then pack one angle at a time.
   function render(n) {
-    const { light, project } = view(n, 128, true);
+    const { light, project } = camera(n);
     const base = 130 * 16384 + n * 8192;
     for (let i = 0; i < 1024; i++) {
       const p = project[i];
@@ -186,9 +186,13 @@ function terrain(data) {
     frame.forEach((t, i) => data.writeUInt16LE(t.word, base + 1536 + 2 * i));
   }
 }
-export async function makeProject() {
+export function makeProject() {
+  return makeMode4();
+}
+
+export async function makeMode4(gearPalette, camera = (n) => view(n, 128, true)) {
   const banks = Buffer.alloc(4 << 20);
-  terrain(banks);
+  terrain(banks, camera);
   const art = handheldActors(),
     actors = Buffer.alloc(32 * 258);
   for (let i = 0; i < 258; i++) {
@@ -218,9 +222,10 @@ export async function makeProject() {
     language: "c",
     sources: {
       "main.c":
+        (gearPalette ? "#define GEAR 1\n" + table("colors", gearPalette) : "") +
         defs + (await readFile(new URL("sms.c", import.meta.url), "utf8")),
     },
-    ext: "sms",
+    ext: gearPalette ? "gg" : "sms",
     pack(code) {
       // romdev builds the two fixed 16 KiB pages, then we attach the Sega
       // mapper's read-only view banks. Preserve its 32 KiB BIOS checksum.
@@ -228,7 +233,7 @@ export async function makeProject() {
         code.length !== 32768 ||
         code.toString("ascii", 32752, 32760) !== "TMR SEGA"
       )
-        throw Error("Unexpected SMS fixed bank layout");
+        throw Error("Unexpected Sega Mode 4 fixed bank layout");
       banks.set(code);
       return banks;
     },

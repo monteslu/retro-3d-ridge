@@ -10,7 +10,7 @@ export function server(session) {
     });
     const result = await response.json();
     if (!response.ok || result.ok === false || result.error)
-      throw Error(result.error || result.log || response.statusText);
+      throw Error(result.error || result.log || result.logTail || response.statusText);
     return result;
   };
 }

@@ -1,3 +1,4 @@
+import { target, scoreOffset } from "./targets.js";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
@@ -12,6 +13,10 @@ const [platform = "all", flag] = process.argv.slice(2);
 if (platform === "all") {
   // Release each emulator and asset compiler before moving on to the next system.
   for (const id of Object.keys(systems)) {
+    if (id === "mac" && !process.env.ROMDEV_PLUGIN_CATALOG && !process.env.RIDGE_MAC) {
+      console.log("Skipping optional Mac preview. See README for plugin setup.");
+      continue;
+    }
     const child = spawnSync(
       process.execPath,
       [process.argv[1], id, ...(flag ? [flag] : [])],
@@ -66,8 +71,10 @@ if (platform === "all") {
   };
   try {
     const path = resolve("build", "Ridge-" + platform + "." + ext);
+    const machine = target(platform);
     const built = await call("build", {
-      platform,
+      platform: machine.platform,
+      ...machine.build,
       language,
       output: "project",
       path: out,
@@ -88,17 +95,17 @@ if (platform === "all") {
         systems[platform].sha256,
         "cartridge changed",
       );
-      await call("loadMedia", { platform, path });
+      await call("loadMedia", { platform: machine.platform, path, ...machine.load });
       const step = (frames, pad = {}) => ({ frames, input: { ports: [pad] } });
       await call("input", {
         op: "sequence",
         steps: [
-          step(platform === "amiga" ? 1600 : platform === "c64" ? 250 : 150),
+          step(machine.boot),
           ...route().flatMap((dir) =>
             platform === "amiga" ? [step(5,{[dir]:true}),step(15)] :
             step(systems[platform].stepFrames, { [dir]: true }),
           ),
-          step(24),
+          step(platform === "mac" ? 48 : 24),
         ],
       });
       const memory = async (region, offset, length) =>
@@ -116,19 +123,7 @@ if (platform === "all") {
         }
         assert.deepEqual(patterns.slice(-7), Array(7).fill(1167));
       } else {
-        const offset = {
-          sms: 257,
-          nes: 4,
-          snes: 12,
-          gbc: 19,
-          gb: 19,
-          amiga: 0x30003,
-          atari7800: 150,
-          lynx: 129,
-          atari2600: 6,
-          c64: 67,
-          pce: 67,
-        }[platform];
+        const offset = scoreOffset[platform];
         assert.equal((await memory("system_ram", offset, 1))[0], 127);
       }
       await call("frame", {

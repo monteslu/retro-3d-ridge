@@ -130,5 +130,60 @@
     "controls": "D-pad walks, A jumps, B rotates, Left+B reverses, A+B resets.",
     "format": "lnx",
     "sha256": "53889b295f269d5b73c135542675c3b46c6d734eb4fa33eeb02891ebdb073037"
+  },
+  "gg": {
+    "fps": 59.92274339771384,
+    "stepFrames": 8,
+    "stepSeconds": 0.13350523601536599,
+    "views": 128,
+    "framesPerView": 2,
+    "fullTurnSeconds": 4.2721675524917115,
+    "sha256": "fc1c2e7ea1a1fad0306321725de2bab9b3640df345cb2710d9efb80cb6b29fba",
+    "controls": "D-pad walks, 1 jumps, 2 turns, Left + 2 reverses, both buttons restart.",
+    "format": "gg"
+  },
+  "gba": {
+    "fps": 59.7275005696,
+    "stepFrames": 8,
+    "stepSeconds": 0.1339416503906381,
+    "views": 128,
+    "framesPerView": 2,
+    "fullTurnSeconds": 4.286132812500419,
+    "controls": "D-pad walks, A jumps, B or R turns, Left+B or L reverses, Start resets.",
+    "format": "gba",
+    "sha256": "e6ee13631a62153cbc2b47f75449eedd34a5cb362a06bd3217014815b495ad9d"
+  },
+  "mac": {
+    "fps": 60,
+    "stepFrames": 8,
+    "stepSeconds": 0.13333333333333333,
+    "views": 40,
+    "framesPerView": 8,
+    "fullTurnSeconds": 5.333333333333333,
+    "controls": "D-pad walks, A jumps, B rotates, Left+B reverses, Start resets.",
+    "format": "bin",
+    "sha256": "6a8f46aa47cdc132bd601828f9bce3cdcf53a71c504abbda23ccbc93705d5582"
+  },
+  "msx": {
+    "fps": 59.92274340431231,
+    "stepFrames": 8,
+    "stepSeconds": 0.13350523600066488,
+    "views": 60,
+    "framesPerView": 4,
+    "fullTurnSeconds": 4.005157080019947,
+    "controls": "D-pad walks, A jumps, B rotates, Left+B reverses, A+B resets.",
+    "format": "rom",
+    "sha256": "15edc198f46fd35859a142dfe272de097af6226710bd91b36da8ad57d2f6dee9"
+  },
+  "msx2": {
+    "fps": 59.92274340431231,
+    "stepFrames": 8,
+    "stepSeconds": 0.13350523600066488,
+    "views": 60,
+    "framesPerView": 4,
+    "fullTurnSeconds": 4.005157080019947,
+    "controls": "D-pad walks, A jumps, B rotates, Left+B reverses, A+B resets.",
+    "format": "rom",
+    "sha256": "a72be5083d800596fcbef11626f13a86f035c4d60304746f5e537c3e624060fd"
   }
 }

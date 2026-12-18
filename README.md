@@ -1,10 +1,30 @@
 # Ridge
 
-**One fox, seven amber crystals, twelve systems.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
+**One fox, seven amber crystals, seventeen systems.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
 
-Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across twelve retro systems.
+Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across seventeen retro systems.
 
 [Watch the 10-system reel](downloads/Every-console-is-a-3D-console.mp4?raw=1) · [All games and videos](downloads/) · [GIFs](previews/) · [Screenshots](screenshots/) · [How the camera works](#how-the-camera-works) · [Quick start](#build-with-romdev) · [romdev.org](https://romdev.org/) · [Join the romdev Discord](https://discord.gg/y7fBeNWBrX)
+
+## Five new ports
+
+[Watch all five in 31 seconds](downloads/Ridge-five-ports.mp4?raw=1). Select a rotating preview to see its screenshots. Each gameplay recording includes a complete seven-crystal run.
+
+| Game Gear | Game Boy Advance |
+|:--:|:--:|
+| [<img src="previews/gg.gif" width="320" alt="A full Game Gear turn">](screenshots/gg/) | [<img src="previews/gba.gif" width="360" alt="Game Boy Advance river valley">](screenshots/gba/) |
+| [ROM](downloads/Ridge-gg.gg?raw=1) · [Video](downloads/Ridge-gg.mp4?raw=1) | [ROM](downloads/Ridge-gba.gba?raw=1) · [Video](downloads/Ridge-gba.mp4?raw=1) |
+
+| MSX1 · TMS9918 | MSX2 · V9938 |
+|:--:|:--:|
+| [![MSX1 orbit](previews/msx.gif)](screenshots/msx/) | [![MSX2 orbit](previews/msx2.gif)](screenshots/msx2/) |
+| [ROM](downloads/Ridge-msx.rom?raw=1) · [Video](downloads/Ridge-msx.mp4?raw=1) | [ROM](downloads/Ridge-msx2.rom?raw=1) · [Video](downloads/Ridge-msx2.mp4?raw=1) |
+
+[<img src="previews/mac.gif" width="640" alt="Monochrome Macintosh II preview">](screenshots/mac/)
+
+[Macintosh II preview](downloads/Ridge-mac.bin?raw=1) · [Video](downloads/Ridge-mac.mp4?raw=1) · [Setup](#macintosh-ii-preview)
+
+The MacBinary file requires romdev’s Mini vMac preview. It loads directly into the emulator and plays a chime at each pickup. Finder and physical Macs are untested.
 
 ## Atari Lynx
 
@@ -107,24 +127,30 @@ These are tool calls in agent pseudocode. Read `game.controls` before trying a d
 
 ### Rebuild from this repository
 
-After cloning this repository, run these commands in its root directory to build the NES and SNES versions and test all twelve systems.
+From the repository root, install the dependencies and build individual targets. The test suite verifies cartridge hashes and collects all seven crystals. It skips the optional [Mac preview](#macintosh-ii-preview) unless a plugin catalog or `RIDGE_MAC=1` is set.
 
 ```sh
 npm install
 npm run build -- nes
 npm run build -- snes
 npm run build -- gb
+npm run build -- gg
+npm run build -- gba
+npm run build -- msx
+npm run build -- msx2
 npm run build -- sms
 npm run build -- lynx
 npm run build -- amiga
 npm test
 ```
 
-The NES command writes `build/Ridge-nes.nes` and an editable project in `build/nes/`. Use any target ID in the table below. Run `npm run build` without a target to build all twelve. The next build regenerates the contents of `build/`, so keep edits in `src/`.
+The NES command writes `build/Ridge-nes.nes` and an editable project in `build/nes/`. Use any target ID in the table below. Run `npm run build` without a target to build the same set as the test suite. The next build regenerates the contents of `build/`, so keep edits in `src/`.
 
 To run from a romdev source checkout instead, install its workspace dependencies and point `ROMDEVTOOLS_DIR` at the absolute path to its `packages/romdevtools` directory. The runner uses the tool registry in process, one emulator at a time. To use a running local romdev server with the same filesystem, set `ROMDEV_URL=http://127.0.0.1:7331` for the build and playback commands.
 
 ## How the camera works
+
+The cartridge ports bake camera views at build time. The [Mac preview](#macintosh-ii-preview) projects the terrain during play.
 
 1. [The orchard](src/orchard.js) samples a height field, a winding river and tree canopies. A depth buffer records which surface is closest from each camera angle. Try changing the bends in `river(z)` and rebuilding one system.
 2. [The projection tables](src/world.js) place each walkable cell of the 32 × 32 grid on screen. Depth samples mark the parts of the fox hidden by the hillside or a tree. The [fox model](src/art.js) supplies directional poses for several platforms.
@@ -134,6 +160,11 @@ To run from a romdev source checkout instead, install its workspace dependencies
 
 | Target and generator | Video hardware or cartridge | Views | Frames/view | Full turn | Frames/step |
 |---|---|---:|---:|---:|---:|
+| [`gg`](src/gg.js) | Sega mapper, Game Gear VDP | 128 | 2 | 4.27 s | 8 |
+| [`gba`](src/gba.js) | ARM7TDMI, Mode 4 | 128 | 2 | 4.29 s | 8 |
+| [`msx`](src/msx.js) | ASCII16, TMS9918 | 60 | 4 | 4.01 s | 8 |
+| [`msx2`](src/msx2.js) | ASCII16, V9938 | 60 | 4 | 4.01 s | 8 |
+| [`mac`](src/mac.js) | 68k, Mini vMac preview | 40 | 8 | 5.33 s | 8 |
 | [`nes`](src/nes.js) | MMC5 | 60 | 4 | 3.99 s | 8 |
 | [`snes`](src/snes.js) | Super FX | 60 | 3 | 3.00 s | 16 |
 | [`genesis`](src/genesis.js) | 68000 + VDP | 64 | 5 | 5.34 s | 8 |
@@ -148,6 +179,26 @@ To run from a romdev source checkout instead, install its workspace dependencies
 | [`pce`](src/pce.js) | HuCard | 60 | 3 | 3.01 s | 8 |
 
 ## Controls and implementation
+
+### Game Gear
+
+Move with the D-pad, jump with button 1 and turn with button 2. Hold Left with 2 to reverse or press both buttons to restart. [The handheld generator](src/gg.js) reframes the orchard for the 160 × 144 LCD and uses the Game Gear’s 12-bit palette. It shares [the Mode 4 renderer](src/sms.c) with Master System.
+
+### Game Boy Advance
+
+Move with the D-pad, jump with A, rotate with B or R, reverse with Left + B or L, and restart with Start. The [generator](src/gba.js) shares a library of 4 × 4 gradients across each group of four angles. An [ARM routine](src/gba-strip.s) in internal RAM expands four rows at a time into the hidden Mode 4 page. [The game](src/gba.c) flips pages every other frame. Twelve vertical depth masks let the fox pass behind the canopy as the camera turns.
+
+### MSX1 and MSX2
+
+Use joystick port 1. Move with the stick, jump with trigger A, rotate with B, reverse with Left + B and restart with both triggers. Both 1 MiB cartridges use ASCII16 banking. Choose ASCII16 manually if your emulator needs a mapper hint.
+
+The [MSX1 version](src/msx.js) alternates two name tables in 16 KiB of video RAM and shares 254 patterns. The [MSX2 version](src/msx2.js) uses 190 common patterns plus 64 per angle, a programmable palette and separate pattern and color pages. [The Z80 game](src/msx.c) plays music on the PSG. The playback tests select the MSX and MSX2 C-BIOS profiles separately in blueMSX.
+
+### Macintosh II preview
+
+Use the virtual pad to walk, A to jump, B to rotate, Left + B to reverse and Start to reset. [The 68k program](src/mac.c) projects a heightfield during play. Each group of four neighboring samples selects one of [256 monochrome gradients](src/mac.js). The 512 × 320 landscape sits inside a 640 × 480 display.
+
+This target requires the [romdev Macintosh preview plugin](https://github.com/monteslu/romdev/tree/main/plugins/mac). Follow its build instructions and keep the plugin environment variables set. From the Ridge checkout, point `ROMDEVTOOLS_DIR` at that romdev checkout’s absolute `packages/romdevtools` directory. Leave `ROMDEV_URL` unset for in-process playback. Run `node scripts/build.js mac --verify` and `node scripts/play.js mac`. The preview emulates a small subset of Toolbox calls without booting Mac OS.
 
 ### Lynx
 

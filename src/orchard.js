@@ -101,7 +101,7 @@ export const heights = Uint8Array.from({ length: 1024 }, (_, i) => {
     ? 255
     : round(terrain(x, z) * 12);
 });
-export function render(n, bank, useReflections = false, coverage = null) {
+export function render(n, bank, useReflections = false, coverage = null, samples = null) {
   const water = useReflections ? reflections : L;
   const a = (2 * PI * n) / 60,
     c = cos(a),
@@ -181,6 +181,7 @@ export function render(n, bank, useReflections = false, coverage = null) {
         }
       }
   }
+  if (samples) Object.assign(samples, { light, depth });
   const resolved = new Float32Array(768 * 512);
   for (let y = 0; y < 512; y++)
     for (let x = 0; x < 768; x++) {

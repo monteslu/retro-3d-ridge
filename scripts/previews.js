@@ -5,6 +5,11 @@ import systems from "../systems.json" with { type: "json" };
 
 // First settled view in the opening turn, preview dimensions, palette size.
 const previews = {
+  gg: [68, 160, 144, 48],
+  gba: [28, 240, 160, 128],
+  msx: [30, 256, 192, 64],
+  msx2: [28, 256, 192, 64],
+  mac: [30, 640, 480, 4],
   lynx: [32, 160, 102, 48],
   sms: [68, 256, 192, 64],
   gb: [32, 160, 144, 4],
@@ -42,6 +47,7 @@ for (const [id, [first, w, h, colors]] of Object.entries(previews)) {
     "select='" + select + "'",
     "settb=1/100,setpts=round(N*" + (100 * fullTurnSeconds) / views + ")",
     ...(id === "c64" ? ["crop=960:600:96:105:exact=1"] : []),
+    ...(id === "msx" || id === "msx2" ? ["crop=768:576:24:72"] : []),
     "scale=" + w + ":" + h + ":flags=area,setsar=1",
     "split[a][b];[a]palettegen=max_colors=" +
       colors +
