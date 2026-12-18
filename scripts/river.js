@@ -64,7 +64,7 @@ export async function river({ platform, info, step, seq, call, out, video }) {
       frames: steps.reduce((n, s) => n + s.frames, 0),
       video: {
         scale:
-          platform === "mac"
+          platform.startsWith("mac")
             ? 1
             : platform === "gbc" || platform === "lynx"
               ? 5
@@ -98,8 +98,8 @@ export async function river({ platform, info, step, seq, call, out, video }) {
   await complete();
   // Check an intermediate angle too. A full turn alone cannot tell a
   // stationary camera from a working reverse control.
-  if (!video && ["msx", "msx2", "mac", "gba"].includes(platform)) {
-    const isMac = platform === "mac",
+  if (!video && ["msx", "msx2", "mac", "maccolor", "gba"].includes(platform)) {
+    const isMac = platform.startsWith("mac"),
       msx = platform.startsWith("msx");
     const base = isMac ? 0x20001 : scoreOffset[platform] - 1;
     const angle = async () => (await mem("system_ram", base, 1))[0];

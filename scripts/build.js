@@ -13,7 +13,7 @@ const [platform = "all", flag] = process.argv.slice(2);
 if (platform === "all") {
   // Release each emulator and asset compiler before moving on to the next system.
   for (const id of Object.keys(systems)) {
-    if (id === "mac" && !process.env.ROMDEV_PLUGIN_CATALOG && !process.env.RIDGE_MAC) {
+    if (id.startsWith("mac") && !process.env.ROMDEV_PLUGIN_CATALOG && !process.env.RIDGE_MAC) {
       console.log("Skipping optional Mac preview. See README for plugin setup.");
       continue;
     }
@@ -66,7 +66,7 @@ if (platform === "all") {
   const call = async (name, args) => {
     if (http) return http(name, args);
     const r = await runTool(registry.get(name), args, session);
-    if (!r.ok) throw Error(r.error);
+    if (!r.ok) throw Error(r.result?.log || r.error);
     return r.result;
   };
   try {
@@ -105,7 +105,7 @@ if (platform === "all") {
             platform === "amiga" ? [step(5,{[dir]:true}),step(15)] :
             step(systems[platform].stepFrames, { [dir]: true }),
           ),
-          step(platform === "mac" ? 48 : 24),
+          step(platform.startsWith("mac") ? 48 : 24),
         ],
       });
       const memory = async (region, offset, length) =>

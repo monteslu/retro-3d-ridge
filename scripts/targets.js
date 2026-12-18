@@ -11,7 +11,7 @@ export function target(id) {
     };
   }
   return {
-    platform: id,
+    platform: id === "maccolor" ? "mac" : id,
     boot: id === "amiga" ? 1600 : id === "c64" ? 250 : 150,
   };
 }
@@ -32,4 +32,5 @@ export const scoreOffset = {
   msx: 0xc001,
   msx2: 1,
   mac: 0x20009,
+  maccolor: 0x20009,
 };

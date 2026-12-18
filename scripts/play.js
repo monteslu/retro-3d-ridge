@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import {route,cell,points,heights} from "../src/world.js";
 import systems from "../systems.json" with {type:"json"};
 const platform=process.argv[2], amiga=platform==="amiga", info=systems[platform];
-const riverPorts=["msx","msx2","mac","gba","nes","snes","genesis","gbc","c64","atari7800","pce","lynx"];
+const riverPorts=["msx","msx2","mac","maccolor","gba","nes","snes","genesis","gbc","c64","atari7800","pce","lynx"];
 if (!["gb","amiga","atari2600","sms","gg",...riverPorts].includes(platform)) throw Error("Unsupported playback target "+platform);
 const tools=process.env.ROMDEVTOOLS_DIR ? pathToFileURL(resolve(process.env.ROMDEVTOOLS_DIR)+"/") : new URL("./",import.meta.resolve("romdevtools/package.json"));
 const {buildToolRegistry,runTool}=await import(new URL("src/http/tool-registry.js",tools));

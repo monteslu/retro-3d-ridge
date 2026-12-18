@@ -185,5 +185,17 @@
     "controls": "D-pad walks, A jumps, B rotates, Left+B reverses, A+B resets.",
     "format": "rom",
     "sha256": "a72be5083d800596fcbef11626f13a86f035c4d60304746f5e537c3e624060fd"
+  },
+  "maccolor": {
+    "fps": 60,
+    "stepFrames": 6,
+    "stepSeconds": 0.1,
+    "views": 48,
+    "framesPerView": 6,
+    "fullTurnSeconds": 4.8,
+    "controls": "D-pad walks, A jumps, B rotates, Left+B reverses, Start resets.",
+    "format": "bin",
+    "sha256": "7139e31fe9f57d8baf2f630fe147652100d004823b56420bcb6e9f7fa6c83521",
+    "variantOf": "mac"
   }
 }

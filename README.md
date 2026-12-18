@@ -2,91 +2,44 @@
 
 **One fox, seven amber crystals, seventeen systems.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
 
+**Built with [romdev](https://romdev.org/)** · [GitHub](https://github.com/monteslu/romdev) · [Discord](https://discord.gg/y7fBeNWBrX)
+
+We used romdev to compile the games, play through them across seventeen systems, and capture the screenshots and videos. To make your own NES version, run `npx romdevtools` with Node.js 24 or newer, then [give your coding agent this prompt](#build-with-romdev). You can start without cloning Ridge.
+
 Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across seventeen retro systems.
 
-[Watch the 10-system reel](downloads/Every-console-is-a-3D-console.mp4?raw=1) · [All games and videos](downloads/) · [GIFs](previews/) · [Screenshots](screenshots/) · [How the camera works](#how-the-camera-works) · [Quick start](#build-with-romdev) · [romdev.org](https://romdev.org/) · [Join the romdev Discord](https://discord.gg/y7fBeNWBrX)
+[Games and screenshots](#seventeen-systems) · [Build with romdev](#build-with-romdev) · [Camera and timing](#how-the-camera-works) · [Controls and code](#controls-and-implementation)
 
-## Five new ports
+## Seventeen systems
 
-[Watch all five in 31 seconds](downloads/Ridge-five-ports.mp4?raw=1). Select a rotating preview to see its screenshots. Each gameplay recording includes a complete seven-crystal run.
+Watch the [ten-system reel](downloads/Every-console-is-a-3D-console.mp4?raw=1) or [five more ports in 31 seconds](downloads/Ridge-five-ports.mp4?raw=1).
 
-| Game Gear | Game Boy Advance |
-|:--:|:--:|
-| [<img src="previews/gg.gif" width="320" alt="A full Game Gear turn">](screenshots/gg/) | [<img src="previews/gba.gif" width="360" alt="Game Boy Advance river valley">](screenshots/gba/) |
-| [ROM](downloads/Ridge-gg.gg?raw=1) · [Video](downloads/Ridge-gg.mp4?raw=1) | [ROM](downloads/Ridge-gba.gba?raw=1) · [Video](downloads/Ridge-gba.mp4?raw=1) |
+Follow the fox from the Atari 2600 to the Game Boy Advance. The order roughly reflects how much detail, color and motion each machine can handle in Ridge. Both Macintosh II display modes appear together.
 
-| MSX1 · TMS9918 | MSX2 · V9938 |
-|:--:|:--:|
-| [![MSX1 orbit](previews/msx.gif)](screenshots/msx/) | [![MSX2 orbit](previews/msx2.gif)](screenshots/msx2/) |
-| [ROM](downloads/Ridge-msx.rom?raw=1) · [Video](downloads/Ridge-msx.mp4?raw=1) | [ROM](downloads/Ridge-msx2.rom?raw=1) · [Video](downloads/Ridge-msx2.mp4?raw=1) |
+Select a system name for controls and implementation notes. Each animation opens the full screenshot gallery. Select a river crossing to see it at full resolution.
 
-[<img src="previews/mac.gif" width="640" alt="Monochrome Macintosh II preview">](screenshots/mac/)
+| System | Camera rotation | River crossing |
+|:---|:---:|:---:|
+| **[Atari 2600](#atari-2600)**<br>[ROM](downloads/Ridge-atari2600.bin?raw=1) · [Video](downloads/Ridge-atari2600.mp4?raw=1) | [<img src="previews/atari2600.gif" width="320" alt="Atari 2600 camera rotation">](screenshots/atari2600/) | [<img src="screenshots/atari2600/water.png" width="320" alt="The fox wading on Atari 2600">](screenshots/atari2600/water.png) |
+| **[MSX1](#msx1)**<br>[ROM](downloads/Ridge-msx.rom?raw=1) · [Video](downloads/Ridge-msx.mp4?raw=1) | [<img src="previews/msx.gif" width="320" alt="MSX1 camera rotation">](screenshots/msx/) | [<img src="screenshots/msx/water.png" width="320" alt="The fox wading on MSX1">](screenshots/msx/water.png) |
+| **[Commodore 64](#commodore-64)**<br>[ROM](downloads/Ridge-c64.crt?raw=1) · [Video](downloads/Ridge-c64.mp4?raw=1) | [<img src="previews/c64.gif" width="320" alt="Commodore 64 camera rotation">](screenshots/c64/) | [<img src="screenshots/c64/water.png" width="320" alt="The fox wading on Commodore 64">](screenshots/c64/water.png) |
+| **[Game Boy](#original-game-boy)**<br>[ROM](downloads/Ridge-gb.gb?raw=1) · [Video](downloads/Ridge-gb.mp4?raw=1) | [<img src="previews/gb.gif" width="320" alt="Game Boy camera rotation">](screenshots/gb/) | [<img src="screenshots/gb/water.png" width="320" alt="The fox wading on Game Boy">](screenshots/gb/water.png) |
+| **[NES](#nes)**<br>[ROM](downloads/Ridge-nes.nes?raw=1) · [Video](downloads/Ridge-nes.mp4?raw=1) | [<img src="previews/nes.gif" width="320" alt="NES camera rotation">](screenshots/nes/) | [<img src="screenshots/nes/water.png" width="320" alt="The fox wading on NES">](screenshots/nes/water.png) |
+| **[Atari 7800](#atari-7800)**<br>[ROM](downloads/Ridge-atari7800.a78?raw=1) · [Video](downloads/Ridge-atari7800.mp4?raw=1) | [<img src="previews/atari7800.gif" width="320" alt="Atari 7800 camera rotation">](screenshots/atari7800/) | [<img src="screenshots/atari7800/water.png" width="320" alt="The fox wading on Atari 7800">](screenshots/atari7800/water.png) |
+| **[Sega Master System](#master-system)**<br>[ROM](downloads/Ridge-sms.sms?raw=1) · [Video](downloads/Ridge-sms.mp4?raw=1) | [<img src="previews/sms.gif" width="320" alt="Sega Master System camera rotation">](screenshots/sms/) | [<img src="screenshots/sms/water.png" width="320" alt="The fox wading on Sega Master System">](screenshots/sms/water.png) |
+| **[Game Gear](#game-gear)**<br>[ROM](downloads/Ridge-gg.gg?raw=1) · [Video](downloads/Ridge-gg.mp4?raw=1) | [<img src="previews/gg.gif" width="320" alt="Game Gear camera rotation">](screenshots/gg/) | [<img src="screenshots/gg/water.png" width="320" alt="The fox wading on Game Gear">](screenshots/gg/water.png) |
+| **[Game Boy Color](#game-boy-color)**<br>[ROM](downloads/Ridge-gbc.gbc?raw=1) · [Video](downloads/Ridge-gbc.mp4?raw=1) | [<img src="previews/gbc.gif" width="320" alt="Game Boy Color camera rotation">](screenshots/gbc/) | [<img src="screenshots/gbc/water.png" width="320" alt="The fox wading on Game Boy Color">](screenshots/gbc/water.png) |
+| **[MSX2](#msx2)**<br>[ROM](downloads/Ridge-msx2.rom?raw=1) · [Video](downloads/Ridge-msx2.mp4?raw=1) | [<img src="previews/msx2.gif" width="320" alt="MSX2 camera rotation">](screenshots/msx2/) | [<img src="screenshots/msx2/water.png" width="320" alt="The fox wading on MSX2">](screenshots/msx2/water.png) |
+| **[Atari Lynx](#lynx)**<br>[ROM](downloads/Ridge-lynx.lnx?raw=1) · [Video](downloads/Ridge-lynx.mp4?raw=1) | [<img src="previews/lynx.gif" width="320" alt="Atari Lynx camera rotation">](screenshots/lynx/) | [<img src="screenshots/lynx/water.png" width="320" alt="The fox wading on Atari Lynx">](screenshots/lynx/water.png) |
+| **[PC Engine](#pc-engine)**<br>[ROM](downloads/Ridge-pce.pce?raw=1) · [Video](downloads/Ridge-pce.mp4?raw=1) | [<img src="previews/pce.gif" width="320" alt="PC Engine camera rotation">](screenshots/pce/) | [<img src="screenshots/pce/water.png" width="320" alt="The fox wading on PC Engine">](screenshots/pce/water.png) |
+| **[Amiga 500](#amiga-500)**<br>[Disk](downloads/Ridge-amiga.adf?raw=1) · [Video](downloads/Ridge-amiga.mp4?raw=1) | [<img src="previews/amiga.gif" width="320" alt="Amiga 500 camera rotation">](screenshots/amiga/) | [<img src="screenshots/amiga/water.png" width="320" alt="The fox wading on Amiga 500">](screenshots/amiga/water.png) |
+| **[Genesis](#genesis)**<br>[ROM](downloads/Ridge-genesis.bin?raw=1) · [Video](downloads/Ridge-genesis.mp4?raw=1) | [<img src="previews/genesis.gif" width="320" alt="Genesis camera rotation">](screenshots/genesis/) | [<img src="screenshots/genesis/water.png" width="320" alt="The fox wading on Genesis">](screenshots/genesis/water.png) |
+| **[Super NES](#super-nes)**<br>[ROM](downloads/Ridge-snes.sfc?raw=1) · [Video](downloads/Ridge-snes.mp4?raw=1) | [<img src="previews/snes.gif" width="320" alt="Super NES camera rotation">](screenshots/snes/) | [<img src="screenshots/snes/water.png" width="320" alt="The fox wading on Super NES">](screenshots/snes/water.png) |
+| **[Macintosh II · Mono](#macintosh-ii-preview)**<br>[App](downloads/Ridge-mac.bin?raw=1) · [Video](downloads/Ridge-mac.mp4?raw=1) | [<img src="previews/mac.gif" width="320" alt="Macintosh II · Mono camera rotation">](screenshots/mac/) | [<img src="screenshots/mac/water.png" width="320" alt="The fox wading on Macintosh II · Mono">](screenshots/mac/water.png) |
+| **[Macintosh II · Color](#macintosh-ii-preview)**<br>[App](downloads/Ridge-maccolor.bin?raw=1) · [Video](downloads/Ridge-maccolor.mp4?raw=1) | [<img src="previews/maccolor.gif" width="320" alt="Macintosh II · Color camera rotation">](screenshots/maccolor/) | [<img src="screenshots/maccolor/water.png" width="320" alt="The fox wading on Macintosh II · Color">](screenshots/maccolor/water.png) |
+| **[Game Boy Advance](#game-boy-advance)**<br>[ROM](downloads/Ridge-gba.gba?raw=1) · [Video](downloads/Ridge-gba.mp4?raw=1) | [<img src="previews/gba.gif" width="320" alt="Game Boy Advance camera rotation">](screenshots/gba/) | [<img src="screenshots/gba/water.png" width="320" alt="The fox wading on Game Boy Advance">](screenshots/gba/water.png) |
 
-[Macintosh II preview](downloads/Ridge-mac.bin?raw=1) · [Video](downloads/Ridge-mac.mp4?raw=1) · [Setup](#macintosh-ii-preview)
-
-The MacBinary file requires romdev’s Mini vMac preview. It loads directly into the emulator and plays a chime at each pickup. Finder and physical Macs are untested.
-
-## Atari Lynx
-
-[<img src="previews/lynx.gif" width="480" alt="A four-second camera turn around the fox on Atari Lynx">](screenshots/lynx/)
-
-[Download the Lynx cartridge](downloads/Ridge-lynx.lnx?raw=1) · [Watch the full run with sound](downloads/Ridge-lynx.mp4?raw=1) · [Screenshots](screenshots/lynx/)
-
-Walk with the D-pad, jump with **A** and hold **B** to turn. Hold **Left + B** to reverse and **A + B** to restart. Collect all seven crystals to see them circle the fox.
-
-For the Lynx version, use this checkout and run `npm run build -- lynx --verify` after installing dependencies. The cartridge is written to `build/Ridge-lynx.lnx`.
-
-## Sega Master System
-
-[<img src="previews/sms.gif" width="512" alt="A full camera turn on Sega Master System">](screenshots/sms/)
-
-[Download the SMS cartridge](downloads/Ridge-sms.sms?raw=1) · [Watch the seven-crystal run with sound](downloads/Ridge-sms.mp4?raw=1) · [Controls and cartridge layout](#master-system)
-
-## Original Game Boy and Amiga 500
-
-| Game Boy · 64 views | Amiga 500 · 32 views |
-|:--:|:--:|
-| [<img src="previews/gb.gif" width="320" alt="Four-shade Game Boy valley">](screenshots/gb/) | [<img src="previews/amiga.gif" width="360" alt="The fox on the Amiga hillside">](screenshots/amiga/) |
-| [Download Game Boy ROM](downloads/Ridge-gb.gb?raw=1) · [Watch with sound](downloads/Ridge-gb.mp4?raw=1) | [Download Amiga disk](downloads/Ridge-amiga.adf?raw=1) · [Watch with sound](downloads/Ridge-amiga.mp4?raw=1) |
-
-Both ports completed all seven pickups in romdev. Select a GIF to see the jump, quarter turn, river crossing and finish. These two builds use the source checkout below with romdevtools 0.170.0. The built-in Ridge generator in that release covers the original eight systems.
-
-## Original eight systems
-
-| NES | Super NES | Genesis | Game Boy Color |
-|:--:|:--:|:--:|:--:|
-| [![A full camera turn on NES](previews/nes.gif)](screenshots/nes/) | [![A full camera turn on Super NES](previews/snes.gif)](screenshots/snes/) | [![A full camera turn on Genesis](previews/genesis.gif)](screenshots/genesis/) | [![A full camera turn on Game Boy Color](previews/gbc.gif)](screenshots/gbc/) |
-
-| Atari 2600 | Atari 7800 | Commodore 64 | PC Engine |
-|:--:|:--:|:--:|:--:|
-| [![A full camera turn on Atari 2600](previews/atari2600.gif)](screenshots/atari2600/) | [![A full camera turn on Atari 7800](previews/atari7800.gif)](screenshots/atari7800/) | [![A full camera turn on Commodore 64](previews/c64.gif)](screenshots/c64/) | [![A full camera turn on PC Engine](previews/pce.gif)](screenshots/pce/) |
-
-Select a GIF above to see jumping, wading and the completed collection. These are emulator captures from the same valley. Physical consoles and flash cartridges have not been tested.
-
-## Smoother riverbanks
-
-These builds bring the Master System shoreline work to four more consoles. Each recording shows a full turn on land and another in the river, followed by the rest of the seven-crystal route.
-
-| System | Cartridge | Gameplay with sound | Camera updates per second |
-| --- | --- | --- | ---: |
-| NES | [ROM](downloads/Ridge-nes.nes?raw=1) | [Video](downloads/Ridge-nes.mp4?raw=1) | ~15 |
-| Genesis | [ROM](downloads/Ridge-genesis.bin?raw=1) | [Video](downloads/Ridge-genesis.mp4?raw=1) | ~12 |
-| Super NES | [ROM](downloads/Ridge-snes.sfc?raw=1) | [Video](downloads/Ridge-snes.mp4?raw=1) | ~20 |
-| Game Boy Color | [ROM](downloads/Ridge-gbc.gbc?raw=1) | [Video](downloads/Ridge-gbc.mp4?raw=1) | ~15 |
-
-After building, run `node scripts/play.js nes` to refresh screenshots or `node scripts/play.js nes --video` to record the route in `build/`. The same commands work with any platform ID in [systems.json](systems.json).
-
-To regenerate the looping previews, run `node scripts/previews.js` with FFmpeg on your path. The script uses the opening camera turn from each MP4 in `downloads/`.
-
-## River Walk
-
-Follow the bend in the river as the camera turns. On Super NES, six palettes now match the grass along the bank to the surrounding hillside, reducing the square patches at the water’s edge.
-
-| Super NES · Wading | Super NES · Quarter turn | Genesis · Crossing the ridge |
-|:--:|:--:|:--:|
-| [![The fox wades across a river bend](screenshots/snes/water.png)](screenshots/snes/water.png) | [![The same crossing after a quarter turn](screenshots/snes/orbit.png)](screenshots/snes/orbit.png) | [![The fox jumps beside the river on Genesis](screenshots/genesis/jump.png)](screenshots/genesis/jump.png) |
-
-Hear *River Walk* on both sound chips. The [Super NES recording](downloads/Ridge-snes.mp4?raw=1) features softer pickup chimes and a steady beat through camera turns. The [Genesis recording](downloads/Ridge-genesis.mp4?raw=1) uses six channels of YM2612 FM synthesis.
+All captures come from romdev emulators. Physical hardware and flash cartridges are untested. Both Mac applications require the [Mini vMac preview plugin](#macintosh-ii-preview).
 
 ## Build with romdev
 
@@ -105,7 +58,7 @@ Leave it running and paste this into your coding agent. You can generate Ridge w
 <details>
 <summary>See the tool calls for generating Ridge</summary>
 
-Ridge requires romdevtools 0.168.0 or newer. Use a fresh absolute output directory on the machine running romdev.
+The NES generator requires romdevtools 0.168.0 or newer. In 0.170.0 the built-in generator covers the original eight platforms. Use the source checkout below for the other ports. Use a fresh absolute output directory on the machine running romdev.
 
 ```js
 const game = await encodeArt({
@@ -131,16 +84,9 @@ From the repository root, install the dependencies and build individual targets.
 
 ```sh
 npm install
+npm run build -- atari2600
 npm run build -- nes
-npm run build -- snes
-npm run build -- gb
-npm run build -- gg
 npm run build -- gba
-npm run build -- msx
-npm run build -- msx2
-npm run build -- sms
-npm run build -- lynx
-npm run build -- amiga
 npm test
 ```
 
@@ -150,7 +96,7 @@ To run from a romdev source checkout instead, install its workspace dependencies
 
 ## How the camera works
 
-The cartridge ports bake camera views at build time. The [Mac preview](#macintosh-ii-preview) projects the terrain during play.
+The cartridge ports and color Macintosh version bake camera views at build time. The [monochrome Mac preview](#macintosh-ii-preview) projects the terrain during play.
 
 1. [The orchard](src/orchard.js) samples a height field, a winding river and tree canopies. A depth buffer records which surface is closest from each camera angle. Try changing the bends in `river(z)` and rebuilding one system.
 2. [The projection tables](src/world.js) place each walkable cell of the 32 × 32 grid on screen. Depth samples mark the parts of the fox hidden by the hillside or a tree. The [fox model](src/art.js) supplies directional poses for several platforms.
@@ -160,51 +106,68 @@ The cartridge ports bake camera views at build time. The [Mac preview](#macintos
 
 | Target and generator | Video hardware or cartridge | Views | Frames/view | Full turn | Frames/step |
 |---|---|---:|---:|---:|---:|
-| [`gg`](src/gg.js) | Sega mapper, Game Gear VDP | 128 | 2 | 4.27 s | 8 |
-| [`gba`](src/gba.js) | ARM7TDMI, Mode 4 | 128 | 2 | 4.29 s | 8 |
-| [`msx`](src/msx.js) | ASCII16, TMS9918 | 60 | 4 | 4.01 s | 8 |
-| [`msx2`](src/msx2.js) | ASCII16, V9938 | 60 | 4 | 4.01 s | 8 |
-| [`mac`](src/mac.js) | 68k, Mini vMac preview | 40 | 8 | 5.33 s | 8 |
-| [`nes`](src/nes.js) | MMC5 | 60 | 4 | 3.99 s | 8 |
-| [`snes`](src/snes.js) | Super FX | 60 | 3 | 3.00 s | 16 |
-| [`genesis`](src/genesis.js) | 68000 + VDP | 64 | 5 | 5.34 s | 8 |
-| [`lynx`](src/lynx.js) | 512 KiB cartridge, Suzy and Mikey | 48 | 5 | 4.00 s | 10 |
-| [`sms`](src/sms.js) | Sega mapper, Mode 4 VDP | 128 | 2 | 4.27 s | 8 |
-| [`gb`](src/gb.js) | MBC5, DMG tilemaps | 64 | 5 | 5.36 s | 8 |
-| [`amiga`](src/amiga.js) | PAL A500, Copper and blitter | 32 | 8–9 | 5.66 s | 16 |
-| [`gbc`](src/gbc.js) | MBC5 | 64 | 4 | 4.29 s | 8 |
 | [`atari2600`](src/atari2600.js) | 3F + TIA | 28 | 9 | 4.21 s | 16 |
-| [`atari7800`](src/atari7800.js) | SOUPER | 30 | 8 | 4.00 s | 16 |
+| [`msx`](src/msx.js) | ASCII16, TMS9918 | 60 | 4 | 4.01 s | 8 |
 | [`c64`](src/c64.js) | EasyFlash | 60 | 3 | 3.59 s | 8 |
+| [`gb`](src/gb.js) | MBC5, DMG tilemaps | 64 | 5 | 5.36 s | 8 |
+| [`nes`](src/nes.js) | MMC5 | 60 | 4 | 3.99 s | 8 |
+| [`atari7800`](src/atari7800.js) | SOUPER | 30 | 8 | 4.00 s | 16 |
+| [`sms`](src/sms.js) | Sega mapper, Mode 4 VDP | 128 | 2 | 4.27 s | 8 |
+| [`gg`](src/gg.js) | Sega mapper, Game Gear VDP | 128 | 2 | 4.27 s | 8 |
+| [`gbc`](src/gbc.js) | MBC5 | 64 | 4 | 4.29 s | 8 |
+| [`msx2`](src/msx2.js) | ASCII16, V9938 | 60 | 4 | 4.01 s | 8 |
+| [`lynx`](src/lynx.js) | 512 KiB cartridge, Suzy and Mikey | 48 | 5 | 4.00 s | 10 |
 | [`pce`](src/pce.js) | HuCard | 60 | 3 | 3.01 s | 8 |
+| [`amiga`](src/amiga.js) | PAL A500, Copper and blitter | 32 | 8–9 | 5.66 s | 16 |
+| [`genesis`](src/genesis.js) | 68000 + VDP | 64 | 5 | 5.34 s | 8 |
+| [`snes`](src/snes.js) | Super FX | 60 | 3 | 3.00 s | 16 |
+| [`mac`](src/mac.js) | 68k, Mini vMac preview | 40 | 8 | 5.33 s | 8 |
+| [`maccolor`](src/maccolor.js) | 68k, Color QuickDraw preview | 48 | 6 | 4.80 s | 6 |
+| [`gba`](src/gba.js) | ARM7TDMI, Mode 4 | 128 | 2 | 4.29 s | 8 |
 
 ## Controls and implementation
 
-### Game Gear
+### Atari 2600
 
-Move with the D-pad, jump with button 1 and turn with button 2. Hold Left with 2 to reverse or press both buttons to restart. [The handheld generator](src/gg.js) reframes the orchard for the 160 × 144 LCD and uses the Game Gear’s 12-bit palette. It shares [the Mode 4 renderer](src/sms.c) with Master System.
+Joystick moves, Fire jumps, Fire + Left/Right turns, Reset restarts. Only the nearest remaining crystal is shown.
 
-### Game Boy Advance
+Each 2 KiB terrain bank stores two camera angles. A shared lookup table skips blocked cells so each view’s position and visibility data fits in one additional bank. The 2600 uses its own low perspective on the shared height field. The generator projects the terrain and pine trees, checks foreground depth across the fox and bakes a mountain skyline for each heading. The TIA draws 40 columns by 84 terrain samples. Two scanlines per sample combine into a solid color or a shaded edge. The kernel changes the palette down the screen and rewrites the playfield halfway across each line.
 
-Move with the D-pad, jump with A, rotate with B or R, reverse with Left + B or L, and restart with Start. The [generator](src/gba.js) shares a library of 4 × 4 gradients across each group of four angles. An [ARM routine](src/gba-strip.s) in internal RAM expands four rows at a time into the hidden Mode 4 page. [The game](src/gba.c) flips pages every other frame. Twelve vertical depth masks let the fox pass behind the canopy as the camera turns.
+The fox has three distance-based poses. Its shadow stays on the ground when it jumps. The second player sprite marks the nearest remaining crystal. Use `node scripts/play.js atari2600` after building to check both rotations, water, jumping, reset and all seven pickups. Add `--video` to capture a playthrough with turns along the route. The download crops the emulator border and scales the capture to 4:3.
 
-### MSX1 and MSX2
+Select 3F manually if your emulator does not recognize the 94 KiB image. [Native code](src/atari2600.asm) · [Download ROM](downloads/Ridge-atari2600.bin?raw=1) · [Gameplay with sound](downloads/Ridge-atari2600.mp4?raw=1)
 
-Use joystick port 1. Move with the stick, jump with trigger A, rotate with B, reverse with Left + B and restart with both triggers. Both 1 MiB cartridges use ASCII16 banking. Choose ASCII16 manually if your emulator needs a mapper hint.
+### MSX1
 
-The [MSX1 version](src/msx.js) alternates two name tables in 16 KiB of video RAM and shares 254 patterns. The [MSX2 version](src/msx2.js) uses 190 common patterns plus 64 per angle, a programmable palette and separate pattern and color pages. [The Z80 game](src/msx.c) plays music on the PSG. The playback tests select the MSX and MSX2 C-BIOS profiles separately in blueMSX.
+Use joystick port 1. Move with the stick, jump with trigger A, rotate with B, reverse with Left + B and restart with both triggers. The 1 MiB cartridge uses ASCII16 banking. Choose ASCII16 manually if your emulator needs a mapper hint.
 
-### Macintosh II preview
+The [MSX1 version](src/msx.js) alternates two name tables in 16 KiB of video RAM and shares 254 patterns.
 
-Use the virtual pad to walk, A to jump, B to rotate, Left + B to reverse and Start to reset. [The 68k program](src/mac.c) projects a heightfield during play. Each group of four neighboring samples selects one of [256 monochrome gradients](src/mac.js). The 512 × 320 landscape sits inside a 640 × 480 display.
+### Commodore 64
 
-This target requires the [romdev Macintosh preview plugin](https://github.com/monteslu/romdev/tree/main/plugins/mac). Follow its build instructions and keep the plugin environment variables set. From the Ridge checkout, point `ROMDEVTOOLS_DIR` at that romdev checkout’s absolute `packages/romdevtools` directory. Leave `ROMDEV_URL` unset for in-process playback. Run `node scripts/build.js mac --verify` and `node scripts/play.js mac`. The preview emulates a small subset of Toolbox calls without booting Mac OS.
+Joystick port 2 moves, Fire (B) jumps, Fire + Down rotates, add Left to reverse. After seven crystals, Fire + Up resets.
 
-### Lynx
+The 6510 switches ROM banks and updates two VIC-II screen pages. A shared 256-character set draws the hills. Use joystick port 2. [Native code](src/c64.s) · [Download cartridge](downloads/Ridge-c64.crt?raw=1) · [Gameplay with sound](downloads/Ridge-c64.mp4?raw=1)
 
-The [generator](src/lynx.js) fits a shared library of 512 terrain patterns and another 128 for each camera angle. The [65SC02](src/lynx.s) reads five consecutive 2 KiB blocks on each turn. Those blocks hold the extra patterns, a 40 × 27 tilemap and projections for the walkable cells. Walking within a view reuses the data in RAM.
+See [the shared 6502 logic](src/c64-pce.s) for C64 and PC Engine.
 
-[Suzy](src/lynx-actors.inc) scales the fox and draws the crystals. Three depth masks clip the fox behind the trees, and wading hides the bottom three sprite rows. [Mikey](src/lynx-music.inc) runs the tune and sound effects on four channels. In romdev’s Handy emulator both the land and water turns took 240 frames at 60 Hz.
+### Original Game Boy
+
+D-pad moves, A jumps, B turns, Select reverses and Start resets. MBC5 selects the view bank. The SM83 keeps 128 shared four-shade patterns and streams 112 angle-specific patterns to the inactive addressing window. Each of four vertical blanks carries 192 map bytes. During horizontal blanks, four bytes at a time replace the hidden tile patterns. The display switches both together on frame five. [Handheld code](src/gbc.asm)
+
+### NES
+
+D-pad moves, A jumps, B turns, Left+B reverses, Start resets.
+
+MMC5 extended attributes let each background cell choose a palette and pattern bank. The camera streams a window across a 768 × 512 map. [Native code](src/nes-main.s) · [Gameplay with sound](downloads/Ridge-nes.mp4?raw=1)
+
+On NES, [scrolling](src/nes-scroll.s) and [character drawing](src/nes-actors.s) are separate modules.
+
+### Atari 7800
+
+D-pad moves, A jumps, B turns, Left+B reverses, A+B resets.
+
+MARIA reads alternating display lists from cartridge RAM. The game uses 512 RAM tiles and another 256 patterns in fixed ROM. Use an emulator with SOUPER support. [Native code](src/atari7800.s) · [Download cartridge](downloads/Ridge-atari7800.a78?raw=1) · [Gameplay with sound](downloads/Ridge-atari7800.mp4?raw=1)
 
 ### Master System
 
@@ -216,33 +179,9 @@ Separate depth masks for the two halves of the fox let trees cover him as he mov
 
 Run `node scripts/build.js sms --verify` to build the 4 MiB cartridge and check all seven pickups. Run `node scripts/play.js sms` to test both orbits, scrolling, jumping, cover, water and restart. Add `--video` to record the route. Use this repository's build script to include the view banks after romdev compiles the fixed game code. Tested in Genesis Plus GX through romdev. Physical hardware is untested.
 
-### Original Game Boy
+### Game Gear
 
-D-pad moves, A jumps, B turns, Select reverses and Start resets. MBC5 selects the view bank. The SM83 keeps 128 shared four-shade patterns and streams 112 angle-specific patterns to the inactive addressing window. Each of four vertical blanks carries 192 map bytes. During horizontal blanks, four bytes at a time replace the hidden tile patterns. The display switches both together on frame five. [Handheld code](src/gbc.asm)
-
-### Amiga 500
-
-Use the second joystick port (RetroPad 0). Move with the stick, tap fire to jump, hold fire with left or right to orbit and use fire with down to reset. Allow 1,600 PAL frames from cold boot in PUAE. The 68000 expands ten-bit indices into 1,024 planar tile patterns, the blitter copies a scrolling viewport and the Copper swaps display pages. Paula plays the melody and effects. [Game code](src/amiga.c) · [Tile expansion](src/amiga.s)
-
-After building, run `node scripts/play.js gb` or `node scripts/play.js amiga` to test the full turn and every move on the pickup route and refresh the screenshots. Add `--video` for the shorter gameplay recording. The downloadable Amiga video uses 5:4 display metadata for the emulator’s wide pixels.
-
-### NES
-
-D-pad moves, A jumps, B turns, Left+B reverses, Start resets.
-
-MMC5 extended attributes let each background cell choose a palette and pattern bank. The camera streams a window across a 768 × 512 map. [Native code](src/nes-main.s) · [Gameplay with sound](downloads/Ridge-nes.mp4?raw=1)
-
-### Super NES
-
-D-pad moves, A jumps, B or R turns, L reverses, Start resets.
-
-The Super FX chip interpolates the fox’s position. DMA fills an inactive tilemap, then swaps in 128 high-detail tiles to preserve edges. Six shoreline palettes follow the light on the grass. The [SPC700 score](src/snes-music.js) runs independently of the camera, with a separate voice for pickups. [Native code](src/snes.asm) · [Gameplay with sound](downloads/Ridge-snes.mp4?raw=1)
-
-### Genesis
-
-D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.
-
-The VDP fills a second set of patterns and latches scrolling and the map together. Four palettes separate foliage, water, banks and characters. The YM2612 plays a six-channel FM arrangement of River Walk. [Native code](src/genesis.c) · [Gameplay with sound](downloads/Ridge-genesis.mp4?raw=1)
+Move with the D-pad, jump with button 1 and turn with button 2. Hold Left with 2 to reverse or press both buttons to restart. [The handheld generator](src/gg.js) reframes the orchard for the 160 × 144 LCD and uses the Game Gear’s 12-bit palette. It shares [the Mode 4 renderer](src/sms.c) with Master System.
 
 ### Game Boy Color
 
@@ -250,27 +189,21 @@ D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.
 
 MBC5 selects the view. Transfers fill alternate VRAM banks and tilemaps. The fox uses hand-drawn 16 × 24 poses. [Native code](src/gbc.asm) · [Gameplay with sound](downloads/Ridge-gbc.mp4?raw=1)
 
-### Atari 2600
+### MSX2
 
-Joystick moves, Fire jumps, Fire + Left/Right turns, Reset restarts. Only the nearest remaining crystal is shown.
+Use joystick port 1. Move with the stick, jump with trigger A, rotate with B, reverse with Left + B and restart with both triggers. The 1 MiB cartridge uses ASCII16 banking. Choose ASCII16 manually if your emulator needs a mapper hint.
 
-Each 2 KiB terrain bank stores two camera angles. A shared lookup table skips blocked cells so each view’s position and visibility data fits in one additional bank. The 2600 uses its own low perspective on the shared height field. The generator projects the terrain and pine trees, checks foreground depth across the fox and bakes a mountain skyline for each heading. The TIA draws 40 columns by 84 terrain samples. Two scanlines per sample combine into a solid color or a shaded edge. The kernel changes the palette down the screen and rewrites the playfield halfway across each line.
+The [MSX2 version](src/msx2.js) uses 190 common patterns plus 64 per angle, a programmable palette and separate pattern and color pages. [The Z80 game](src/msx.c) plays music on the PSG. The playback tests select the MSX and MSX2 C-BIOS profiles separately in blueMSX.
 
-The fox has three distance-based poses. Its shadow stays on the ground when it jumps. The second player sprite marks the nearest remaining crystal. Use `node scripts/play.js atari2600` after building to check both rotations, water, jumping, reset and all seven pickups. Add `--video` to capture a playthrough with turns along the route. The download crops the emulator border and scales the capture to 4:3.
+### Lynx
 
- Select 3F manually if your emulator does not recognize the 94 KiB image. [Native code](src/atari2600.asm) · [Download ROM](downloads/Ridge-atari2600.bin?raw=1) · [Gameplay with sound](downloads/Ridge-atari2600.mp4?raw=1)
+Walk with the D-pad, jump with **A** and hold **B** to turn. Hold **Left + B** to reverse and **A + B** to restart. Collect all seven crystals to see them circle the fox.
 
-### Atari 7800
+For the Lynx version, use this checkout and run `npm run build -- lynx --verify` after installing dependencies. The cartridge is written to `build/Ridge-lynx.lnx`.
 
-D-pad moves, A jumps, B turns, Left+B reverses, A+B resets.
+The [generator](src/lynx.js) fits a shared library of 512 terrain patterns and another 128 for each camera angle. The [65SC02](src/lynx.s) reads five consecutive 2 KiB blocks on each turn. Those blocks hold the extra patterns, a 40 × 27 tilemap and projections for the walkable cells. Walking within a view reuses the data in RAM.
 
-MARIA reads alternating display lists from cartridge RAM. The game uses 512 RAM tiles and another 256 patterns in fixed ROM. Use an emulator with SOUPER support. [Native code](src/atari7800.s) · [Download cartridge](downloads/Ridge-atari7800.a78?raw=1) · [Gameplay with sound](downloads/Ridge-atari7800.mp4?raw=1)
-
-### Commodore 64
-
-Joystick port 2 moves, Fire (B) jumps, Fire + Down rotates, add Left to reverse. After seven crystals, Fire + Up resets.
-
-The 6510 switches ROM banks and updates two VIC-II screen pages. A shared 256-character set draws the hills. Use joystick port 2. [Native code](src/c64.s) · [Download cartridge](downloads/Ridge-c64.crt?raw=1) · [Gameplay with sound](downloads/Ridge-c64.mp4?raw=1)
+[Suzy](src/lynx-actors.inc) scales the fox and draws the crystals. Three depth masks clip the fox behind the trees, and wading hides the bottom three sprite rows. [Mikey](src/lynx-music.inc) runs the tune and sound effects on four channels. In romdev’s Handy emulator both the land and water turns took 240 frames at 60 Hz.
 
 ### PC Engine
 
@@ -278,11 +211,43 @@ D-pad moves, I (A) jumps, II (B) rotates, Left + II reverses rotation. Run reset
 
 The HuC6280 maps view data from the HuCard and transfers a new tilemap to the inactive part of video memory. [Native code](src/pce.s) · [Download cartridge](downloads/Ridge-pce.pce?raw=1) · [Gameplay with sound](downloads/Ridge-pce.mp4?raw=1)
 
-See [the shared 6502 logic](src/c64-pce.s) for C64 and PC Engine. On NES, [scrolling](src/nes-scroll.s) and [character drawing](src/nes-actors.s) are separate modules.
+### Amiga 500
+
+Use the second joystick port (RetroPad 0). Move with the stick, tap fire to jump, hold fire with left or right to orbit and use fire with down to reset. Allow 1,600 PAL frames from cold boot in PUAE. The 68000 expands ten-bit indices into 1,024 planar tile patterns, the blitter copies a scrolling viewport and the Copper swaps display pages. Paula plays the melody and effects. [Game code](src/amiga.c) · [Tile expansion](src/amiga.s)
+
+After building, run `node scripts/play.js gb` or `node scripts/play.js amiga` to test the full turn and every move on the pickup route and refresh the screenshots. Add `--video` for the shorter gameplay recording. The downloadable Amiga video uses 5:4 display metadata for the emulator’s wide pixels.
+
+### Genesis
+
+D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.
+
+The VDP fills a second set of patterns and latches scrolling and the map together. Four palettes separate foliage, water, banks and characters. The YM2612 plays a six-channel FM arrangement of River Walk. [Native code](src/genesis.c) · [Gameplay with sound](downloads/Ridge-genesis.mp4?raw=1)
+
+### Super NES
+
+D-pad moves, A jumps, B or R turns, L reverses, Start resets.
+
+The Super FX chip interpolates the fox’s position. DMA fills an inactive tilemap, then swaps in 128 high-detail tiles to preserve edges. Six shoreline palettes follow the light on the grass. The [SPC700 score for *River Walk*](src/snes-music.js) runs independently of the camera, with a separate voice for pickups. [Native code](src/snes.asm) · [Gameplay with sound](downloads/Ridge-snes.mp4?raw=1)
+
+### Macintosh II preview
+
+Use the virtual pad to walk, A to jump, B to rotate, Left + B to reverse and Start to reset. [The 68k program](src/mac.c) projects a heightfield during play. Each group of four neighboring samples selects one of [256 monochrome gradients](src/mac.js). The 512 × 320 landscape sits inside a 640 × 480 display.
+
+The [color generator](src/maccolor.js) builds a shared library of 65,536 four-by-four tiles. It interpolates four corner shades for smooth slopes and spends the remaining tiles on shorelines and silhouettes. The data fork stores the library, 48 maps with depth and position data, and the fox poses. The [68k game](src/maccolor.c) assembles a scrolling view in an 8-bit pixel map, clips the fox against trees and water, and uses QuickDraw to double the 256 × 160 view into the window. Each turn takes 4.8 seconds. The color and monochrome builds share controls.
+
+Both versions require the [romdev Macintosh preview plugin](https://github.com/monteslu/romdev/tree/main/plugins/mac). Follow its build instructions and keep the plugin environment variables set. From the Ridge checkout, point `ROMDEVTOOLS_DIR` at that romdev checkout’s absolute `packages/romdevtools` directory. Leave `ROMDEV_URL` unset for in-process playback. With preview 0.2.0, run `node scripts/build.js maccolor --verify` and `node scripts/play.js maccolor`. Add `--video` to the playback command for a recording. Use `mac` for monochrome. The preview emulates a small subset of Toolbox calls without booting Mac OS.
+
+### Game Boy Advance
+
+Move with the D-pad, jump with A, rotate with B or R, reverse with Left + B or L, and restart with Start. The [generator](src/gba.js) shares a library of 4 × 4 gradients across each group of four angles. An [ARM routine](src/gba-strip.s) in internal RAM expands four rows at a time into the hidden Mode 4 page. [The game](src/gba.c) flips pages every other frame. Twelve vertical depth masks let the fox pass behind the canopy as the camera turns.
 
 ## Check a build
 
 `npm test` rebuilds every target and compares SHA-256 hashes with [systems.json](systems.json). It plays a 107-step route with controller input, verifies all seven pickups in RAM or the Genesis sprite table and saves a finish screenshot per system. To check just one original cartridge, run `node scripts/build.js nes --verify`. A deliberate edit will change the reference hash.
+
+After building, run `node scripts/play.js nes` to refresh screenshots or `node scripts/play.js nes --video` to record the route in `build/`. The same commands work with any platform ID in [systems.json](systems.json).
+
+To regenerate the looping previews, run `node scripts/previews.js` with FFmpeg on your path. The script uses the opening camera turn from each MP4 in `downloads/`.
 
 ## License
 
