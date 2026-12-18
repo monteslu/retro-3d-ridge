@@ -17,7 +17,7 @@ volatile __at (0xc107) u8 cover;
 
 static const u8 regs[]={38,128,253,255,255,255,255,0,0,0,255};
 static const u8 colors[]={
- 0x24,0x34,0x38,0x39,0x3e, 0x00,0x10,0x14,0x04,0x18,0x08,0x19,0x1d,0x1e,0x2f,0x3f,
+ 0x24,0x34,0x38,0x39,0x29,0x2d,0x00,0x14,0x04,0x18,0x08,0x19,0x1d,0x1e,0x2f,0x3f,
  0x00,0x00,0x07,0x3f,0x0f,0x3d,0x15,0x03,0x1b,0x1f,0,0,0,0,0,0};
 static const signed char compass[]={32,33,1,-31,-32,-33,-1,31};
 static const u8 pose[]={8,0,12,4};
@@ -93,6 +93,30 @@ static void rows(void){
  add hl,de
  dec a
  jp nz,00801$
+ __endasm;
+}
+
+// The inactive page can be written while the VDP is drawing. OUTI is
+// 16 T-states. Three NOPs leave 28 T-states between data port writes.
+// Each group of 64 bytes is one row. Skip 128 bytes to advance in
+// the 96-tile landscape, or zero for contiguous pattern data.
+static u16 skip;
+static void stream(void){
+ __asm
+ ld hl,(_line)
+ ld de,(_skip)
+ ld c,#0xbe
+ ld a,(_lines)
+00805$:
+ .rept 64
+ outi
+ nop
+ nop
+ nop
+ .endm
+ add hl,de
+ dec a
+ jp nz,00805$
  __endasm;
 }
 
@@ -193,7 +217,7 @@ static void scroll(void){
  reg(9,row0*8+(cameraY&7));
 }
 static void locate(u8 a){
- page=66+(a>>1);
+ page=130+(a>>1);
  scene=(const u8 *)((a&1)?0xa000:0x8000);
  goalX=((const u16 *)scene)[pos];
  goalY=((const u16 *)(scene+2048))[pos];
@@ -225,7 +249,7 @@ static void populate(void){
  fx=x-cameraX;fy=y-cameraY;
  wet=!height[pos]&&!jump;
  h=arc[jump];
- actor=pose[((heading-angle+8)&63)>>4]+(wet?16:0);
+ actor=pose[((heading-angle+16)&127)>>5]+(wet?16:0);
  if(jump)actor+=2;
  else if(delay>=2&&delay<=6)actor+=stride?1:3;
  py=fy-h+(wet?4:0);
@@ -268,8 +292,8 @@ static void walk(u8 keys){
  u8 d=keys&1?4:keys&2?0:keys&4?6:2;
  u16 j;
  if(!(keys&15))return;
- heading=(angle+d*8)&63;
- j=pos+compass[((heading+4)>>3)&7];
+ heading=(angle+d*16)&127;
+ j=pos+compass[((heading+8)>>4)&7];
  if(j>=1024||height[j]==255)return;
  if(!jump&&(height[j]>height[pos]+9||height[pos]>height[j]+9))return;
  pos=j;delay=8;stride^=1;
@@ -279,15 +303,14 @@ static void walk(u8 keys){
 }
 void main(void){
  u8 i,key;
- u16 destAddr=0;
- const u8 *src=0;
+
  __asm
  di
  __endasm;
  for(i=0;i<11;i++)reg(i,regs[i]);
  ctrl=0;ctrl=192;
  for(i=0;i<32;i++)data=colors[i];
- page=98;dest(0);
+ page=194;dest(0);
  for(i=0;i<32;i++)block((const u8 *)(0x8000+((u16)i<<8)));
  dest(104*32+8192);
  for(i=0;i<64;i++)data=poses[8192+i];
@@ -311,38 +334,42 @@ reset:
  if(delay)delay--;
  if(!phase){
  if((key&48)==32){
- next=(angle+((key&4)?63:1))&63;
+ next=(angle+((key&4)?127:1))&127;
  newView(next);phase=1;delay=0;
  }else if(!delay)walk(key);
  }
  old=key;
- // The first three blanks stream 48 contour tiles. Then copy
- // nine, nine and seven rows to the inactive page, including overscan.
- if(phase && phase<=3){
-  src=(const u8 *)(0x8000+((u16)(phase-1)<<9));
-  destAddr=8192+1536*(next&1)+512*(phase-1);
- }else if(phase){
-  i=(phase-4)*9;
-  destAddr=12288+2048*(next&1)+64*i;
-  line=mapAt(leftTile,topTile+i);
-  lines=phase==6?7:9;
-  if(phase==6)angle=next;
+ if(phase==1){
+  // Stage 40 tiles during active display. The following blank
+  // holds the last eight and the first six hidden map rows.
+  dest(8192+1536*(next&1));
+  line=(const u8 *)0x8000;lines=20;skip=0;
+  stream();
+  line=mapAt(leftTile,topTile);lines=6;
+  music();
+  wait();
+  dest(9472+1536*(next&1));block((const u8 *)0x8500);
+  dest(12288+2048*(next&1));rows();
+  phase=2;
+  frame++;
+  continue;
  }
- if(!phase||phase==6)populate();
+ if(phase){
+  // Finish the other 19 rows before flipping the map and sprites together.
+  dest(12672+2048*(next&1));
+  line=mapAt(leftTile,topTile+6);lines=19;skip=128;
+  stream();
+  angle=next;
+ }
+ populate();
  if(!phase)prepareEdges();
  music();
  wait();
- if(phase){
- dest(destAddr);
-  if(phase<=3){block(src);block(src+256);}
-  else rows();
- }else patch();
- if(!phase||phase==6){
+ if(!phase)patch();
  if(phase)reg(2,(angle&1)?255:253);
  if(last!=actor){dest(11264);block(poses+((u16)actor<<8));last=actor;}
  push();scroll();reg(1,192);
- }
- if(phase&&++phase==7)phase=0;
+ phase=0;
  frame++;
  }
 }

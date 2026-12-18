@@ -124,6 +124,7 @@ if (platform === "all") {
           gb: 19,
           amiga: 0x30003,
           atari7800: 150,
+          lynx: 129,
           atari2600: 6,
           c64: 67,
           pce: 67,

@@ -3,10 +3,10 @@
     "fps": 59.91999816894531,
     "stepFrames": 16,
     "stepSeconds": 0.26702270508900494,
-    "views": 16,
-    "framesPerView": 15,
-    "fullTurnSeconds": 4.005340576335074,
-    "sha256": "7e6203513c14b1685be6d01ab46e8f53ef1a83354ea7df4ee994fd166c7059b9",
+    "views": 28,
+    "framesPerView": 9,
+    "fullTurnSeconds": 4.205607605151828,
+    "sha256": "545a526b13f9a07d084ccbc443f8494a835eca6dcf8bc939dd782d10d111bf66",
     "controls": "Joystick moves, Fire jumps, Fire + Left/Right turns, Reset restarts. Only the nearest remaining crystal is shown.",
     "format": "bin"
   },
@@ -14,10 +14,10 @@
     "fps": 59.92274339771384,
     "stepFrames": 8,
     "stepSeconds": 0.13350523601536599,
-    "views": 64,
-    "framesPerView": 6,
-    "fullTurnSeconds": 6.408251328737568,
-    "sha256": "e5fbc133e864082ee010eb491ae1473ed867eac13aed2eed9b79c5819dcbc757",
+    "views": 128,
+    "framesPerView": 2,
+    "fullTurnSeconds": 4.2721675524917115,
+    "sha256": "2072936db28c13e03a3d3c7e8c79ba8457034d5898659aaa4826e055f63953a9",
     "controls": "D-pad walks, 1 jumps, 2 turns, Left + 2 reverses, both buttons restart.",
     "format": "sms"
   },
@@ -28,7 +28,7 @@
     "views": 60,
     "framesPerView": 4,
     "fullTurnSeconds": 3.99335595282381,
-    "sha256": "0ab409621f323cec0305195e1de1714475b0c1fc22ea639f5b9ff68e89130bba",
+    "sha256": "001152dd4c0768adc56cd786f074cc3858623388afefec2bf1826d3d154e32ea",
     "controls": "D-pad moves, A jumps, B turns, Left+B reverses, Start resets.",
     "format": "nes"
   },
@@ -39,7 +39,7 @@
     "views": 60,
     "framesPerView": 3,
     "fullTurnSeconds": 2.995067529991705,
-    "sha256": "0c3e63cbb079f9ac8d7369edb21ce05fa071f67a0bfc83fdba138e27a461cd42",
+    "sha256": "1634d17df44a4607e039b38ad7cdacc81b9594f17c3d681820200cafeee204ed",
     "controls": "D-pad moves, A jumps, B or R turns, L reverses, Start resets.",
     "format": "sfc"
   },
@@ -50,7 +50,7 @@
     "views": 64,
     "framesPerView": 4,
     "fullTurnSeconds": 4.2861328125,
-    "sha256": "8adff5f2952a3fa155b3a595db5ac8b810133841057d068345719ac34d3b3a52",
+    "sha256": "4b9fda39c4877bb82a39e9abc3a97b947c22de612bed905d72e2ec8bc1a962f1",
     "controls": "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
     "format": "gbc"
   },
@@ -94,7 +94,7 @@
     "views": 64,
     "framesPerView": 5,
     "fullTurnSeconds": 5.340209440026595,
-    "sha256": "8b876f2b3afbe03ffb3ee54afebc7a9d0054f1fd09a49b3fed5eb3fb4a947255",
+    "sha256": "eeaec3b94307fdf314874b4a869d9a0085d52b2fd92518cb6a17096793f4325a",
     "controls": "D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.",
     "format": "bin"
   },
@@ -119,5 +119,16 @@
     "sha256": "460d293da663116885150539ed781f0698277914f0152038b0cffce73f6561fc",
     "controls": "Joystick moves, Fire jumps, Fire + Right/Left rotates, Fire + Down restarts.",
     "format": "adf"
+  },
+  "lynx": {
+    "fps": 60,
+    "stepFrames": 10,
+    "stepSeconds": 0.16666666666666666,
+    "views": 48,
+    "framesPerView": 5,
+    "fullTurnSeconds": 4,
+    "controls": "D-pad walks, A jumps, B rotates, Left+B reverses, A+B resets.",
+    "format": "lnx",
+    "sha256": "53889b295f269d5b73c135542675c3b46c6d734eb4fa33eeb02891ebdb073037"
   }
 }

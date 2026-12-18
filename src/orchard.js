@@ -20,7 +20,7 @@ for (let i = 0; i < 29; i++) {
     r = 15 + 4 * sin(i * 0.74) ** 2;
   trees.push([sin(a) * r, cos(a) * r, 1.1 + 0.95 * sin(i * 4) ** 2]);
 }
-function terrain(x, z) {
+export function terrain(x, z) {
   const d = abs(x - river(z));
   const h =
     2.35 +
@@ -31,7 +31,7 @@ function terrain(x, z) {
   const b = abs(z + 7 - 2.5 * sin(x * 0.36)) + max(0, 1 - x);
   return max(0, min(h, min(d - 1.62, b - 0.9) * 0.99, 20 - hypot(x, z) * 0.92));
 }
-const forest = trees
+export const forest = trees
   .map(([x, z, r]) => [x, z, r, terrain(x, z)])
   .filter((t) => t[3] > 0.22);
 // Sample the height surface once, including soft cast shadows and meadow boundaries.
@@ -101,7 +101,7 @@ export const heights = Uint8Array.from({ length: 1024 }, (_, i) => {
     ? 255
     : round(terrain(x, z) * 12);
 });
-export function render(n, bank, useReflections = false) {
+export function render(n, bank, useReflections = false, coverage = null) {
   const water = useReflections ? reflections : L;
   const a = (2 * PI * n) / 60,
     c = cos(a),
@@ -190,6 +190,7 @@ export function render(n, bank, useReflections = false) {
         c = light[k + 1536],
         d = light[k + 1537];
       const count = (a < 0) + (b < 0) + (c < 0) + (d < 0);
+      if (coverage) coverage[y * 768 + x] = count;
       // Resolve shoreline coverage separately so signed light values cannot cancel.
       resolved[y * 768 + x] =
         count === 0 || count === 4

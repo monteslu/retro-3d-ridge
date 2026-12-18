@@ -3,6 +3,50 @@ import { view, heights, points, cell } from "./world.js";
 import { handheldActors } from "./gbc.js";
 import { quantize } from "./ridge-tiles.js";
 
+// Order the river and grass on separate ramps when averaging training
+// samples. A mixed pixel can only become one of the two transition colors.
+const coverage = [32, 32, 32, 32, 23, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const metric = [0, 1, 2, 3, 8, 24, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32];
+// Partition by silhouette. Compute brightness separately on each side,
+// otherwise averaging blue with dark grass can produce a white pixel.
+function shorelinePatterns(group, n) {
+  const shapes = group.map((t) => t.map((v) => 32 - coverage[v]));
+  const centers = quantize(shapes, n);
+  const shades = centers.map(() => new Uint32Array(64));
+  const count = centers.map(() => new Uint32Array(64));
+  for (const [i, t] of group.entries()) {
+    const id = shapes[i].id;
+    for (let j = 0; j < 64; j++) {
+      if (
+        (t[j] <= 3 && centers[id][j] < 6) ||
+        (t[j] >= 6 && centers[id][j] > 26)
+      ) {
+        shades[id][j] += t[j];
+        count[id][j]++;
+      }
+    }
+  }
+  return centers.map((t, i) =>
+    t.map((v, j) =>
+      v >= 6 && v <= 26
+        ? v < 16
+          ? 4
+          : 5
+        : count[i][j]
+          ? Math.round(shades[i][j] / count[i][j])
+          : v < 6
+            ? 2
+            : 11,
+    ),
+  );
+}
+const cost = coverage.map((a, i) =>
+  coverage.map((b, j) => {
+    const diff = (a - b) / 2;
+    const shade = (i <= 3 && j <= 3) || (i >= 6 && j >= 6) ? i - j : 0;
+    return diff * diff + shade * shade;
+  }),
+);
 const flips = [0, 7, 56, 63];
 function writePattern(data, off, t) {
   for (let j = 0; j < 64; j++)
@@ -28,15 +72,34 @@ function sample(light, i) {
           w -= v;
         } else l += v;
       }
-    const value =
-      wet >= 2
-        ? Math.min(4, Math.max(0, 0.65 + (w / wet) * 1.3))
-        : Math.min(15, Math.max(5, 5.3 + (l / (4 - wet)) * 1.93 + 0.28 * wet));
-    // Soft quantization at transitions preserves the broad reflected light.
     const dither = (x ^ y) & 1 ? 0.17 : -0.17;
-    a[j] = Math.round(value + dither);
-    gx += a[j] * ((j & 7) - 3.5);
-    gy += a[j] * ((j >> 3) - 3.5);
+    let shade;
+    if (wet === 0)
+      shade = Math.max(6, Math.min(15, Math.round(5.3 + l * 0.4825 + dither)));
+    else if (wet === 4)
+      shade = Math.max(0, Math.min(3, Math.round(0.65 + w * 0.325 + dither)));
+    else shade = wet >= 2 ? 4 : 5;
+    // Compress the brightness range near water to keep tile boundaries
+    // from alternating between the brightest and darkest grass.
+    if (shade >= 6) {
+      let dist = 7;
+      for (let d = 1; d <= 5; d += 2) {
+        const k = 768 * d;
+        if (
+          (off >= k && light[off - k] < 0) ||
+          (off + k < light.length && light[off + k] < 0) ||
+          (x >= d && light[off - d] < 0) ||
+          (x + d < 768 && light[off + d] < 0)
+        ) {
+          dist = d;
+          break;
+        }
+      }
+      if (dist < 7) shade = Math.round(11 + ((shade - 11) * (dist + 1)) / 8);
+    }
+    a[j] = shade;
+    gx += metric[shade] * ((j & 7) - 3.5);
+    gy += metric[shade] * ((j >> 3) - 3.5);
   }
   const flip = (gx < 0 ? 7 : 0) | (gy < 0 ? 56 : 0);
   return {
@@ -55,7 +118,7 @@ function fit(t, pattern, id) {
       const x = t.a[j],
         y = pattern[j ^ f];
       const edge = (j & 7) === 0 || (j & 7) === 7 || j < 8 || j >= 56;
-      e += ((x <= 4 != y <= 4 ? 88 : 0) + (x - y) ** 2) * (edge ? 2 : 1);
+      e += cost[x][y] * (edge ? 2 : 1);
       if (e >= t.err) break;
     }
     if (e < t.err) {
@@ -66,10 +129,11 @@ function fit(t, pattern, id) {
   }
 }
 function terrain(data) {
-  const frames = [];
-  for (let n = 0; n < 64; n++) {
-    const { light, project } = view(n, 64, true);
-    const base = 66 * 16384 + n * 8192;
+  const groups = [[], [], []];
+  // Train on sixteen evenly spaced views, then pack one angle at a time.
+  function render(n) {
+    const { light, project } = view(n, 128, true);
+    const base = 130 * 16384 + n * 8192;
     for (let i = 0; i < 1024; i++) {
       const p = project[i];
       if (!p) continue;
@@ -79,11 +143,10 @@ function terrain(data) {
       data[base + 5120 + i] = p.masks[0];
       data[base + 6144 + i] = p.masks[2];
     }
-    frames.push(Array.from({ length: 96 * 64 }, (_, i) => sample(light, i)));
+    return Array.from({ length: 96 * 64 }, (_, i) => sample(light, i));
   }
-  const groups = [[], [], []];
-  for (const frame of frames.filter((_, i) => !(i % 4)))
-    for (const { seed } of frame) {
+  for (let n = 0; n < 128; n += 8)
+    for (const { seed } of render(n)) {
       const wet = seed.some((v) => v <= 4);
       groups[wet ? (seed.some((v) => v > 4) ? 1 : 0) : 2].push(seed);
     }
@@ -93,18 +156,23 @@ function terrain(data) {
     new Uint8Array(64).fill(i),
   );
   for (let i = 0; i < 15; i++)
-    if (i !== 4)
+    if (i !== 3 && i !== 4 && i !== 5)
       shared.push(
         Uint8Array.from({ length: 64 }, (_, j) => i + ((j ^ (j >> 3)) & 1)),
       );
-  shared.push(...groups.flatMap((g, i) => quantize(g, [23, 81, 122][i])));
-  shared.forEach((p, k) => writePattern(data, 98 * 16384 + 32 * k, p));
-  for (const [n, frame] of frames.entries()) {
+  shared.push(
+    ...quantize(groups[0], 20),
+    ...shorelinePatterns(groups[1], 86),
+    ...quantize(groups[2], 122),
+  );
+  shared.forEach((p, k) => writePattern(data, 194 * 16384 + 32 * k, p));
+  for (let n = 0; n < 128; n++) {
+    const frame = render(n);
     const base = (n + 2) * 16384;
     for (const t of frame)
       for (let j = 0; j < shared.length && t.err; j++) {
         // Exclude pure ground patterns from water and vice versa.
-        if (j >= 30 && j < 53 && !t.water) continue;
+        if (j >= 28 && j < 48 && !t.water) continue;
         if (j >= 134 && !t.land) continue;
         fit(t, shared[j], j);
       }
@@ -119,7 +187,7 @@ function terrain(data) {
   }
 }
 export async function makeProject() {
-  const banks = Buffer.alloc(2 << 20);
+  const banks = Buffer.alloc(4 << 20);
   terrain(banks);
   const art = handheldActors(),
     actors = Buffer.alloc(32 * 258);
