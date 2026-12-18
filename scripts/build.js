@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import systems from "../systems.json" with { type: "json" };
+import { server } from "./server.js";
 import { route } from "../src/world.js";
 
 const [platform = "all", flag] = process.argv.slice(2);
@@ -34,6 +35,7 @@ if (platform === "all") {
     cfg,
     files,
     ext,
+    pack,
     sources,
     language = "asm",
   } = await makeProject();
@@ -54,8 +56,10 @@ if (platform === "all") {
   for (const [name, data] of Object.entries(project))
     await writeFile(join(out, name), data);
   const session = "ridge-" + platform,
-    registry = buildToolRegistry(session);
+    http = server(session),
+    registry = http ? null : buildToolRegistry(session);
   const call = async (name, args) => {
+    if (http) return http(name, args);
     const r = await runTool(registry.get(name), args, session);
     if (!r.ok) throw Error(r.error);
     return r.result;
@@ -70,6 +74,10 @@ if (platform === "all") {
       outputPath: path,
     });
     if (!built.ok) throw Error(built.log);
+    if (pack) {
+      const { readFile } = await import("node:fs/promises");
+      await writeFile(path, pack(await readFile(path)));
+    }
     console.log(path);
     if (flag === "--verify") {
       const { readFile } = await import("node:fs/promises");
@@ -95,7 +103,7 @@ if (platform === "all") {
       });
       const memory = async (region, offset, length) =>
         Buffer.from(
-          (await call("memory", { op: "read", region, offset, length })).hex,
+          (await call("memory", { op: "read", region, offset, length, inline: true })).hex,
           "hex",
         );
       if (platform === "genesis") {
@@ -109,6 +117,7 @@ if (platform === "all") {
         assert.deepEqual(patterns.slice(-7), Array(7).fill(1167));
       } else {
         const offset = {
+          sms: 257,
           nes: 4,
           snes: 12,
           gbc: 19,
@@ -128,6 +137,8 @@ if (platform === "all") {
       console.log(platform, "verified SHA-256 and all seven pickups");
     }
   } finally {
-    await clearHost(session);
+    if (http) {
+      if (flag === "--verify") await http("host", { op: "shutdown" });
+    } else await clearHost(session);
   }
 }

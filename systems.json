@@ -10,6 +10,17 @@
     "controls": "Joystick moves, Fire jumps, Fire + Left/Right turns, Reset restarts. Only the nearest remaining crystal is shown.",
     "format": "bin"
   },
+  "sms": {
+    "fps": 59.92274339771384,
+    "stepFrames": 8,
+    "stepSeconds": 0.13350523601536599,
+    "views": 64,
+    "framesPerView": 6,
+    "fullTurnSeconds": 6.408251328737568,
+    "sha256": "e5fbc133e864082ee010eb491ae1473ed867eac13aed2eed9b79c5819dcbc757",
+    "controls": "D-pad walks, 1 jumps, 2 turns, Left + 2 reverses, both buttons restart.",
+    "format": "sms"
+  },
   "nes": {
     "fps": 60.099826520671044,
     "stepFrames": 8,

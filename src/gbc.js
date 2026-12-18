@@ -210,6 +210,36 @@ export async function makeProject(mono = null) {
     data.set(heights, base + 0x3000);
   }
 
+  const actors = handheldActors();
+  const spots = points.map(cell);
+  const tables =
+    "spotLo: db " +
+    spots.map((i) => i & 255) +
+    "\nspotHi: db " +
+    spots.map((i) => i >> 8) +
+    "\nbits: db 0,1,2,4,8,16,32,64\ndirections: db " +
+    Array.from({ length: 64 }, (_, i) =>
+      [2, 6, 0, 4].map(
+        (d) => [32, 33, 1, -31, -32, -33, -1, 31][(d + Math.round(i / 8)) % 8],
+      ),
+    ).flat() +
+    "\n";
+  let asm =
+    (await readFile(new URL("gbc.asm", import.meta.url), "utf8")) + tables;
+  for (let i = 0; i < 64; i++)
+    asm += `\nSECTION "View${i}",ROMX[$4000],BANK[${i + 1}]\n INCBIN "world.bin",${i * 16384},16384\n`;
+  const terrain = mono ? {"patterns.bin":mono.encode(data)} : {"colors.bin":colors};
+  return {
+    files: { "world.bin": data, "actors.bin": actors, ...terrain },
+    asm: mono ? "DEF DMG EQU 1\n" + asm : asm,
+    ext: mono ? "gb" : "gbc",
+    views: 64,
+    controls:
+      "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
+  };
+}
+
+export function handheldActors() {
   // Four poses per facing. Draw directly at the Color's 16 x 24 sprite
   // resolution to preserve the dark keyline, ear notches and eye highlights.
   const front = [
@@ -364,30 +394,5 @@ export async function makeProject(mono = null) {
     actors,
     4096,
   );
-  const spots = points.map(cell);
-  const tables =
-    "spotLo: db " +
-    spots.map((i) => i & 255) +
-    "\nspotHi: db " +
-    spots.map((i) => i >> 8) +
-    "\nbits: db 0,1,2,4,8,16,32,64\ndirections: db " +
-    Array.from({ length: 64 }, (_, i) =>
-      [2, 6, 0, 4].map(
-        (d) => [32, 33, 1, -31, -32, -33, -1, 31][(d + Math.round(i / 8)) % 8],
-      ),
-    ).flat() +
-    "\n";
-  let asm =
-    (await readFile(new URL("gbc.asm", import.meta.url), "utf8")) + tables;
-  for (let i = 0; i < 64; i++)
-    asm += `\nSECTION "View${i}",ROMX[$4000],BANK[${i + 1}]\n INCBIN "world.bin",${i * 16384},16384\n`;
-  const terrain = mono ? {"patterns.bin":mono.encode(data)} : {"colors.bin":colors};
-  return {
-    files: { "world.bin": data, "actors.bin": actors, ...terrain },
-    asm: mono ? "DEF DMG EQU 1\n" + asm : asm,
-    ext: mono ? "gb" : "gbc",
-    views: 64,
-    controls:
-      "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
-  };
+  return actors;
 }

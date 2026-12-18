@@ -1,10 +1,16 @@
 # Ridge
 
-**One fox, seven amber crystals, ten systems.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
+**One fox, seven amber crystals, eleven systems.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
 
-Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across ten retro systems.
+Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across eleven retro systems.
 
 [Original eight cartridges](https://github.com/monteslu/retro-3d-ridge/releases/latest/download/Ridge-ROMs.zip) · [Gameplay recordings](https://github.com/monteslu/retro-3d-ridge/releases/latest) · [How the camera works](#how-the-camera-works) · [Quick start](#build-with-romdev) · [romdev.org](https://romdev.org/) · [Join the romdev Discord](https://discord.gg/y7fBeNWBrX)
+
+## Sega Master System
+
+[![Ridge on Master System](screenshots/sms/start.png)](screenshots/sms/) [![Quarter turn](screenshots/sms/orbit.png)](screenshots/sms/) [![Crossing the river](screenshots/sms/water.png)](screenshots/sms/)
+
+[Download the SMS cartridge](downloads/Ridge-sms.sms?raw=1) · [Watch the seven-crystal run with sound](downloads/Ridge-sms.mp4?raw=1) · [Controls and cartridge layout](#master-system)
 
 ## Original Game Boy and Amiga 500
 
@@ -76,20 +82,21 @@ These are tool calls in agent pseudocode. Read `game.controls` before trying a d
 
 ### Rebuild from this repository
 
-After cloning this repository, run these commands in its root directory to build the NES and SNES versions and test all ten systems.
+After cloning this repository, run these commands in its root directory to build the NES and SNES versions and test all eleven systems.
 
 ```sh
 npm install
 npm run build -- nes
 npm run build -- snes
 npm run build -- gb
+npm run build -- sms
 npm run build -- amiga
 npm test
 ```
 
-The NES command writes `build/Ridge-nes.nes` and an editable project in `build/nes/`. Use any target ID in the table below. Run `npm run build` without a target to build all ten. The next build regenerates the contents of `build/`, so keep edits in `src/`.
+The NES command writes `build/Ridge-nes.nes` and an editable project in `build/nes/`. Use any target ID in the table below. Run `npm run build` without a target to build all eleven. The next build regenerates the contents of `build/`, so keep edits in `src/`.
 
-To run from a romdev source checkout instead, install its workspace dependencies and point `ROMDEVTOOLS_DIR` at the absolute path to its `packages/romdevtools` directory. The runner uses the tool registry in process, one emulator at a time.
+To run from a romdev source checkout instead, install its workspace dependencies and point `ROMDEVTOOLS_DIR` at the absolute path to its `packages/romdevtools` directory. The runner uses the tool registry in process, one emulator at a time. To use a running local romdev server with the same filesystem, set `ROMDEV_URL=http://127.0.0.1:7331` for the build and playback commands.
 
 ## How the camera works
 
@@ -104,6 +111,7 @@ To run from a romdev source checkout instead, install its workspace dependencies
 | [`nes`](src/nes.js) | MMC5 | 60 | 4 | 3.99 s | 8 |
 | [`snes`](src/snes.js) | Super FX | 60 | 3 | 3.00 s | 16 |
 | [`genesis`](src/genesis.js) | 68000 + VDP | 64 | 5 | 5.34 s | 8 |
+| [`sms`](src/sms.js) | Sega mapper, Mode 4 VDP | 64 | 6 | 6.41 s | 8 |
 | [`gb`](src/gb.js) | MBC5, DMG tilemaps | 64 | 5 | 5.36 s | 8 |
 | [`amiga`](src/amiga.js) | PAL A500, Copper and blitter | 32 | 8–9 | 5.66 s | 16 |
 | [`gbc`](src/gbc.js) | MBC5 | 64 | 4 | 4.29 s | 8 |
@@ -113,6 +121,14 @@ To run from a romdev source checkout instead, install its workspace dependencies
 | [`pce`](src/pce.js) | HuCard | 60 | 3 | 3.01 s | 8 |
 
 ## Controls and implementation
+
+### Master System
+
+Walk with the D-pad, jump with Button 1 and hold Button 2 to turn. Hold Left with Button 2 to reverse the orbit. Press both buttons together to restart. In romdev the two buttons map to RetroPad B and A respectively.
+
+The [generator](src/sms.js) stores a 768 × 512 landscape for each angle in its own 16 KiB Sega mapper bank. The [Z80 game](src/sms.c) follows the fox through a 256 × 192 viewport. As the camera scrolls, the VDP wraps the tilemap and the Z80 replaces the incoming rows and columns. An eight-pixel left border hides partially fetched tiles. It keeps 256 terrain patterns in VRAM and reuses them with horizontal and vertical flips. Each turn loads 48 angle-specific tiles and a second tilemap over six vertical blanks. The VDP then switches maps. Separate depth masks for the two halves of the fox let trees cover him as he moves. The PSG plays music, jump sounds and crystal chimes.
+
+Run `node scripts/build.js sms --verify` to build the 2 MiB cartridge and check all seven pickups. Run `node scripts/play.js sms` to test both orbits, scrolling, jumping, cover, water and restart. Add `--video` to record the route. Use this repository's build script to include the view banks after romdev compiles the fixed game code. Tested in Genesis Plus GX through romdev. Physical hardware is untested.
 
 ### Original Game Boy
 
