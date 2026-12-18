@@ -1,6 +1,7 @@
 // Both MSX generations use blueMSX. Select the BIOS explicitly so a
 // V9938 feature cannot silently slip into a test of the TMS9918 build.
 export function target(id) {
+  if (id === "gametank") return { platform: id, boot: 200 };
   if (id === "msx" || id === "msx2") {
     const model = id === "msx" ? "MSX" : "MSX2";
     return {
@@ -16,6 +17,8 @@ export function target(id) {
   };
 }
 export const scoreOffset = {
+  atari5200: 67,
+  gametank: 0x21,
   sms: 257,
   gg: 257,
   gba: 0x3f001,

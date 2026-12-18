@@ -1,16 +1,16 @@
 # Ridge
 
-**One fox, seven amber crystals, seventeen systems.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
+**One fox, seven amber crystals, nineteen systems.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
 
 **Built with [romdev](https://romdev.org/)** · [GitHub](https://github.com/monteslu/romdev) · [Discord](https://discord.gg/y7fBeNWBrX)
 
-We used romdev to compile the games, play through them across seventeen systems, and capture the screenshots and videos. To make your own NES version, run `npx romdevtools` with Node.js 24 or newer, then [give your coding agent this prompt](#build-with-romdev). You can start without cloning Ridge.
+We used romdev to compile the games, play through them across nineteen systems, and capture the screenshots and videos. To make your own NES version, run `npx romdevtools` with Node.js 24 or newer, then [give your coding agent this prompt](#build-with-romdev). You can start without cloning Ridge.
 
-Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across seventeen retro systems.
+Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across nineteen retro systems.
 
-[Games and screenshots](#seventeen-systems) · [Build with romdev](#build-with-romdev) · [Camera and timing](#how-the-camera-works) · [Controls and code](#controls-and-implementation)
+[Games and screenshots](#nineteen-systems) · [Build with romdev](#build-with-romdev) · [Camera and timing](#how-the-camera-works) · [Controls and code](#controls-and-implementation)
 
-## Seventeen systems
+## Nineteen systems
 
 Watch the [ten-system reel](downloads/Every-console-is-a-3D-console.mp4?raw=1) or [five more ports in 31 seconds](downloads/Ridge-five-ports.mp4?raw=1).
 
@@ -22,6 +22,7 @@ Select a system name for controls and implementation notes. Each animation opens
 |:---|:---:|:---:|
 | **[Atari 2600](#atari-2600)**<br>[ROM](downloads/Ridge-atari2600.bin?raw=1) · [Video](downloads/Ridge-atari2600.mp4?raw=1) | [<img src="previews/atari2600.gif" width="320" alt="Atari 2600 camera rotation">](screenshots/atari2600/) | [<img src="screenshots/atari2600/water.png" width="320" alt="The fox wading on Atari 2600">](screenshots/atari2600/water.png) |
 | **[MSX1](#msx1)**<br>[ROM](downloads/Ridge-msx.rom?raw=1) · [Video](downloads/Ridge-msx.mp4?raw=1) | [<img src="previews/msx.gif" width="320" alt="MSX1 camera rotation">](screenshots/msx/) | [<img src="screenshots/msx/water.png" width="320" alt="The fox wading on MSX1">](screenshots/msx/water.png) |
+| **[Atari 5200](#atari-5200)**<br>[ROM](downloads/Ridge-atari5200.a52?raw=1) · [Video](downloads/Ridge-atari5200.mp4?raw=1) | [<img src="previews/atari5200.gif" width="320" alt="Atari 5200 camera rotation">](screenshots/atari5200/) | [<img src="screenshots/atari5200/water.png" width="320" alt="The fox wading on Atari 5200">](screenshots/atari5200/water.png) |
 | **[Commodore 64](#commodore-64)**<br>[ROM](downloads/Ridge-c64.crt?raw=1) · [Video](downloads/Ridge-c64.mp4?raw=1) | [<img src="previews/c64.gif" width="320" alt="Commodore 64 camera rotation">](screenshots/c64/) | [<img src="screenshots/c64/water.png" width="320" alt="The fox wading on Commodore 64">](screenshots/c64/water.png) |
 | **[Game Boy](#original-game-boy)**<br>[ROM](downloads/Ridge-gb.gb?raw=1) · [Video](downloads/Ridge-gb.mp4?raw=1) | [<img src="previews/gb.gif" width="320" alt="Game Boy camera rotation">](screenshots/gb/) | [<img src="screenshots/gb/water.png" width="320" alt="The fox wading on Game Boy">](screenshots/gb/water.png) |
 | **[NES](#nes)**<br>[ROM](downloads/Ridge-nes.nes?raw=1) · [Video](downloads/Ridge-nes.mp4?raw=1) | [<img src="previews/nes.gif" width="320" alt="NES camera rotation">](screenshots/nes/) | [<img src="screenshots/nes/water.png" width="320" alt="The fox wading on NES">](screenshots/nes/water.png) |
@@ -37,6 +38,7 @@ Select a system name for controls and implementation notes. Each animation opens
 | **[Super NES](#super-nes)**<br>[ROM](downloads/Ridge-snes.sfc?raw=1) · [Video](downloads/Ridge-snes.mp4?raw=1) | [<img src="previews/snes.gif" width="320" alt="Super NES camera rotation">](screenshots/snes/) | [<img src="screenshots/snes/water.png" width="320" alt="The fox wading on Super NES">](screenshots/snes/water.png) |
 | **[Macintosh II · Mono](#macintosh-ii-preview)**<br>[App](downloads/Ridge-mac.bin?raw=1) · [Video](downloads/Ridge-mac.mp4?raw=1) | [<img src="previews/mac.gif" width="320" alt="Macintosh II · Mono camera rotation">](screenshots/mac/) | [<img src="screenshots/mac/water.png" width="320" alt="The fox wading on Macintosh II · Mono">](screenshots/mac/water.png) |
 | **[Macintosh II · Color](#macintosh-ii-preview)**<br>[App](downloads/Ridge-maccolor.bin?raw=1) · [Video](downloads/Ridge-maccolor.mp4?raw=1) | [<img src="previews/maccolor.gif" width="320" alt="Macintosh II · Color camera rotation">](screenshots/maccolor/) | [<img src="screenshots/maccolor/water.png" width="320" alt="The fox wading on Macintosh II · Color">](screenshots/maccolor/water.png) |
+| **[GameTank](#gametank)**<br>[ROM](downloads/Ridge-gametank.gtr?raw=1) · [Video](downloads/Ridge-gametank.mp4?raw=1) | [<img src="previews/gametank.gif" width="320" alt="GameTank camera rotation">](screenshots/gametank/) | [<img src="screenshots/gametank/water.png" width="320" alt="The fox wading on GameTank">](screenshots/gametank/water.png) |
 | **[Game Boy Advance](#game-boy-advance)**<br>[ROM](downloads/Ridge-gba.gba?raw=1) · [Video](downloads/Ridge-gba.mp4?raw=1) | [<img src="previews/gba.gif" width="320" alt="Game Boy Advance camera rotation">](screenshots/gba/) | [<img src="screenshots/gba/water.png" width="320" alt="The fox wading on Game Boy Advance">](screenshots/gba/water.png) |
 
 All captures come from romdev emulators. Physical hardware and flash cartridges are untested. Both Mac applications require the [Mini vMac preview plugin](#macintosh-ii-preview).
@@ -80,7 +82,7 @@ These are tool calls in agent pseudocode. Read `game.controls` before trying a d
 
 ### Rebuild from this repository
 
-From the repository root, install the dependencies and build individual targets. The test suite verifies cartridge hashes and collects all seven crystals. It skips the optional [Mac preview](#macintosh-ii-preview) unless a plugin catalog or `RIDGE_MAC=1` is set.
+From the repository root, install the dependencies and build individual targets. The test suite verifies cartridge hashes and collects all seven crystals. The default batch skips the [Mac preview](#macintosh-ii-preview) and [Atari 5200](#atari-5200) with the pinned romdev dependency. Set `RIDGE_MAC=1` or `RIDGE_5200=1` to include an installed plugin, or supply a catalog listing the plugins you want to include.
 
 ```sh
 npm install
@@ -108,6 +110,7 @@ The cartridge ports and color Macintosh version bake camera views at build time.
 |---|---|---:|---:|---:|---:|
 | [`atari2600`](src/atari2600.js) | 3F + TIA | 28 | 9 | 4.21 s | 16 |
 | [`msx`](src/msx.js) | ASCII16, TMS9918 | 60 | 4 | 4.01 s | 8 |
+| [`atari5200`](src/atari5200.js) | 512 KiB Super Cart, ANTIC and GTIA | 60 | 3 | 3.00 s | 8 |
 | [`c64`](src/c64.js) | EasyFlash | 60 | 3 | 3.59 s | 8 |
 | [`gb`](src/gb.js) | MBC5, DMG tilemaps | 64 | 5 | 5.36 s | 8 |
 | [`nes`](src/nes.js) | MMC5 | 60 | 4 | 3.99 s | 8 |
@@ -123,6 +126,7 @@ The cartridge ports and color Macintosh version bake camera views at build time.
 | [`snes`](src/snes.js) | Super FX | 60 | 3 | 3.00 s | 16 |
 | [`mac`](src/mac.js) | 68k, Mini vMac preview | 40 | 8 | 5.33 s | 8 |
 | [`maccolor`](src/maccolor.js) | 68k, Color QuickDraw preview | 48 | 6 | 4.80 s | 6 |
+| [`gametank`](src/gametank.js) | 2 MiB Flash2M, GRAM and blitter | 96 | 2 | 3.20 s | 8 |
 | [`gba`](src/gba.js) | ARM7TDMI, Mode 4 | 128 | 2 | 4.29 s | 8 |
 
 ## Controls and implementation
@@ -142,6 +146,14 @@ Select 3F manually if your emulator does not recognize the 94 KiB image. [Native
 Use joystick port 1. Move with the stick, jump with trigger A, rotate with B, reverse with Left + B and restart with both triggers. The 1 MiB cartridge uses ASCII16 banking. Choose ASCII16 manually if your emulator needs a mapper hint.
 
 The [MSX1 version](src/msx.js) alternates two name tables in 16 KiB of video RAM and shares 254 patterns.
+
+### Atari 5200
+
+Move with the stick. The lower trigger jumps and the upper trigger rotates. Hold left while turning to reverse. Press both triggers to restart. In romdev use A for jump and B for rotation.
+
+The [6502 code](src/atari5200.s) runs from RAM so it can switch the entire cartridge window. Each of fifteen banks holds four landscapes, each with its own ANTIC 4 character set. The display list scrolls through terrain in cartridge memory. Picking up a crystal switches just its row back to plain terrain. Four GTIA players draw the fox and POKEY plays the music.
+
+To rebuild, follow the [Atari 5200 plugin instructions](https://github.com/monteslu/romdev/tree/main/plugins/atari5200) in a romdev checkout with 5200 support. Keep its plugin environment variables set, point `ROMDEVTOOLS_DIR` to that checkout’s `packages/romdevtools` directory, unset `ROMDEV_URL` and run `node scripts/build.js atari5200 --verify` here.
 
 ### Commodore 64
 
@@ -236,6 +248,12 @@ Use the virtual pad to walk, A to jump, B to rotate, Left + B to reverse and Sta
 The [color generator](src/maccolor.js) builds a shared library of 65,536 four-by-four tiles. It interpolates four corner shades for smooth slopes and spends the remaining tiles on shorelines and silhouettes. The data fork stores the library, 48 maps with depth and position data, and the fox poses. The [68k game](src/maccolor.c) assembles a scrolling view in an 8-bit pixel map, clips the fox against trees and water, and uses QuickDraw to double the 256 × 160 view into the window. Each turn takes 4.8 seconds. The color and monochrome builds share controls.
 
 Both versions require the [romdev Macintosh preview plugin](https://github.com/monteslu/romdev/tree/main/plugins/mac). Follow its build instructions and keep the plugin environment variables set. From the Ridge checkout, point `ROMDEVTOOLS_DIR` at that romdev checkout’s absolute `packages/romdevtools` directory. Leave `ROMDEV_URL` unset for in-process playback. With preview 0.2.0, run `node scripts/build.js maccolor --verify` and `node scripts/play.js maccolor`. Add `--video` to the playback command for a recording. Use `mac` for monochrome. The preview emulates a small subset of Toolbox calls without booting Mac OS.
+
+### GameTank
+
+Use the D-pad to walk. A rotates, left plus A reverses, B or C jumps and Start restarts.
+
+The [GameTank code](src/gametank.s) uses the stock blitter and a shared dictionary of 6,144 tiles in graphics RAM. The 2 MiB cartridge stores 96 camera views. The game draws the fox separately, clips it against trees and adds ripples as it wades. The audio coprocessor mixes two voices. Run `npm run build -- gametank --verify` to rebuild and play the route.
 
 ### Game Boy Advance
 

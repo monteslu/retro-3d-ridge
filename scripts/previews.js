@@ -5,6 +5,8 @@ import systems from "../systems.json" with { type: "json" };
 
 // First settled view in the opening turn, preview dimensions, palette size.
 const previews = {
+  atari5200: [30, 320, 240, 48],
+  gametank: [31, 128, 128, 96],
   gg: [68, 160, 144, 48],
   gba: [28, 240, 160, 128],
   msx: [30, 256, 192, 64],

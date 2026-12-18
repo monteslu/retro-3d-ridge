@@ -197,5 +197,27 @@
     "format": "bin",
     "sha256": "7139e31fe9f57d8baf2f630fe147652100d004823b56420bcb6e9f7fa6c83521",
     "variantOf": "mac"
+  },
+  "gametank": {
+    "fps": 60,
+    "stepFrames": 8,
+    "stepSeconds": 0.13333333333333333,
+    "views": 96,
+    "framesPerView": 2,
+    "fullTurnSeconds": 3.2,
+    "controls": "D-pad walks, A rotates, Left+A reverses, B or C jumps, Start resets.",
+    "format": "gtr",
+    "sha256": "2da48cc6f31f86f7475f3adb4bcf31825a49de570090ddbe8d494527cddb7324"
+  },
+  "atari5200": {
+    "fps": 60,
+    "stepFrames": 8,
+    "stepSeconds": 0.13333333333333333,
+    "views": 60,
+    "framesPerView": 3,
+    "fullTurnSeconds": 3,
+    "sha256": "0027e709fd6c30b989f8b4013b6c2339cbcf27e81dd3c1fc61254e877f8815c5",
+    "controls": "Stick walks, lower trigger jumps, upper trigger turns, Left + upper reverses, both restart.",
+    "format": "a52"
   }
 }

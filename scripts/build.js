@@ -1,6 +1,6 @@
 import { target, scoreOffset } from "./targets.js";
 import { createHash } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -12,8 +12,15 @@ import { route } from "../src/world.js";
 const [platform = "all", flag] = process.argv.slice(2);
 if (platform === "all") {
   // Release each emulator and asset compiler before moving on to the next system.
+  const plugins = process.env.ROMDEV_PLUGIN_CATALOG
+    ? JSON.parse(await readFile(process.env.ROMDEV_PLUGIN_CATALOG, "utf8"))
+    : [];
   for (const id of Object.keys(systems)) {
-    if (id.startsWith("mac") && !process.env.ROMDEV_PLUGIN_CATALOG && !process.env.RIDGE_MAC) {
+    if (id === "atari5200" && !process.env.RIDGE_5200 && !plugins.some(p => p.platform === id)) {
+      console.log("Skipping Atari 5200. See README for plugin setup.");
+      continue;
+    }
+    if (id.startsWith("mac") && !plugins.some(p => p.platform === "mac") && !process.env.RIDGE_MAC) {
       console.log("Skipping optional Mac preview. See README for plugin setup.");
       continue;
     }
@@ -48,6 +55,7 @@ if (platform === "all") {
   await mkdir(out, { recursive: true });
   const layout = {
     atari2600: null,
+    atari5200: "scene-supercart.cfg",
     atari7800: "scene-souper.cfg",
     nes: "scene-mmc5.cfg",
     pce: "scene-hucard.cfg",
@@ -66,7 +74,7 @@ if (platform === "all") {
   const call = async (name, args) => {
     if (http) return http(name, args);
     const r = await runTool(registry.get(name), args, session);
-    if (!r.ok) throw Error(r.result?.log || r.error);
+    if (!r.ok) throw Error(r.result?.log || r.result?.logTail || r.error);
     return r.result;
   };
   try {
@@ -76,18 +84,18 @@ if (platform === "all") {
       platform: machine.platform,
       ...machine.build,
       language,
-      output: "project",
-      path: out,
+      // GameTank project discovery picks the 32 KiB EEPROM preset.
+      ...(platform === "gametank"
+        ? { output: "rom", sources: { "main.s": project["main.s"] }, linkerConfig: project["game.cfg"] }
+        : { output: "project", path: out }),
       outputPath: path,
     });
     if (!built.ok) throw Error(built.log);
     if (pack) {
-      const { readFile } = await import("node:fs/promises");
       await writeFile(path, pack(await readFile(path)));
     }
     console.log(path);
     if (flag === "--verify") {
-      const { readFile } = await import("node:fs/promises");
       assert.equal(
         createHash("sha256")
           .update(await readFile(path))

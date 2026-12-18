@@ -9,7 +9,7 @@ export async function river({ platform, info, step, seq, call, out, video }) {
     jump = md || platform === "c64" ? "b" : "a";
   const circle = info.views * info.framesPerView;
   // Keep the fox clear of the foreground tree in the orbit still.
-  const fraction = ["nes", "atari7800", "lynx", "gba"].includes(platform)
+  const fraction = ["atari5200", "gametank", "nes", "atari7800", "lynx", "gba"].includes(platform)
     ? 0.75
     : 0.25;
   const orbitFrames = Math.round(info.views * fraction) * info.framesPerView;
@@ -80,10 +80,16 @@ export async function river({ platform, info, step, seq, call, out, video }) {
     await seq(...walk.slice(0, 19), step(20));
     if (platform === "lynx")
       assert.equal((await mem("system_ram", 0x92, 1))[0], 0);
+    if (platform === "gametank")
+      assert.equal((await mem("system_ram", 0x1f, 1))[0], 0);
+    if (platform === "atari5200") assert.equal((await mem("system_ram", 0x47, 1))[0], 1);
     await shot("water");
     await seq(step(12, jump));
     if (platform === "lynx")
       assert.ok((await mem("system_ram", 0x91, 1))[0] > 0);
+    if (platform === "gametank")
+      assert.ok((await mem("system_ram", 0x1e, 1))[0] > 0);
+    if (platform === "atari5200") assert.ok((await mem("system_ram", 0x45, 1))[0] > 0);
     await shot("jump");
     await seq(step(42), step(orbitFrames, ...turn), step(12));
     await shot("orbit");
@@ -98,7 +104,7 @@ export async function river({ platform, info, step, seq, call, out, video }) {
   await complete();
   // Check an intermediate angle too. A full turn alone cannot tell a
   // stationary camera from a working reverse control.
-  if (!video && ["msx", "msx2", "mac", "maccolor", "gba"].includes(platform)) {
+  if (!video && ["gametank", "msx", "msx2", "mac", "maccolor", "gba"].includes(platform)) {
     const isMac = platform.startsWith("mac"),
       msx = platform.startsWith("msx");
     const base = isMac ? 0x20001 : scoreOffset[platform] - 1;
@@ -112,6 +118,16 @@ export async function river({ platform, info, step, seq, call, out, video }) {
     assert.equal((await mem("system_ram", scoreOffset[platform], 1))[0], 0);
     const cell = await mem("system_ram", isMac ? 0x2000a : base + 2, 2);
     assert.equal(isMac ? cell.readUInt16BE() : cell.readUInt16LE(), 498);
+  }
+  if (platform === "atari5200" && !video) {
+    const state = () => mem("system_ram", 0x40, 4);
+    assert.equal((await state())[0], 0);
+    for (let i = info.views - 1; i >= 0; i--) {
+      await seq(step(info.framesPerView, "left", "b"));
+      assert.equal((await state())[0], i);
+    }
+    await seq(step(10, "a", "b"), step(20));
+    assert.deepEqual([...(await state())], [0, 242, 1, 0]);
   }
   if (platform === "lynx" && !video) {
     const angle = async () => (await mem("system_ram", 0x80, 1))[0];
