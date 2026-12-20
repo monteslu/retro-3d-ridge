@@ -2,15 +2,23 @@ import { readFileSync } from "node:fs";
 const sourceFile = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 import { render, heights, points, cell } from "./orchard.js";
 import { art } from "./art.js";
+// Test a nine-point footprint so a single leaf cannot hide an entire 8x8 sprite.
+export function covered(depth, x, y, limit) {
+  let hits = 0;
+  for (const dy of [-3, 0, 3])
+    for (const dx of [-3, 0, 3])
+      hits += depth[(y + dy) * 3072 + 2 * (x + dx)] > limit;
+  return hits >= 5;
+}
 export function makeProject() {
-  const banks = Buffer.alloc(60 * 16384),
-    chr = Buffer.alloc(262144),
+  const banks = Buffer.alloc(63 * 16384),
+    chr = Buffer.alloc(524288),
     tiles = new Map();
   const coverage = new Uint8Array(768 * 512);
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  for (let n = 0; n < 60; n++) {
+  for (let n = 0; n < 63; n++) {
     const b = banks.subarray(16384 * n),
-      light = render(n, b, true, coverage);
+      light = render(n < 60 ? n : (n - 60) * 20, b, true, coverage, null, n >= 60, covered);
 
     for (let j = 0; j < 6144; j++) {
       const start = (j % 96) * 8 + Math.floor(j / 96) * 6144;
@@ -82,7 +90,7 @@ export function makeProject() {
     }
     t.features = features;
   }
-  let id = 4160;
+  let id = 64;
   function split(items, cap) {
     if (cap === 1 || items.length === 1) {
       // Represent a cluster by the weighted mean of its pixels.
@@ -141,7 +149,7 @@ export function makeProject() {
   for (const t of other.splice(0, 2400)) split([t], 1);
   split(other, 16384 - id);
 
-  art(chr);
+  art(chr, true);
   let mem = "",
     seg = "",
     source = "";
@@ -154,13 +162,13 @@ export function makeProject() {
     }
   }
   section("HEADER", 0, 16);
-  source += ".byte $4e,$45,$53,$1a,64,32,$50,0,0,0,0,0,0,0,0,0\n";
-  for (let i = 0; i < 60; i++) section("V" + i, 32768, 16384, "maps.bin", i * 16384);
-  for (let i = 0; i < 3; i++) section("PAD" + i, 32768, 16384, false);
+  source += ".byte $4e,$45,$53,$1a,64,64,$50,0,0,0,0,0,0,0,0,0\n";
+  for (let i = 0; i < 63; i++) section("V" + i, 32768, 16384, "maps.bin", i * 16384);
+
   section("AUX", 49152, 8192);
   section("FIXED", 57344, 8186);
   section("VECTORS", 65530, 6);
-  for (let i = 0; i < 8; i++) section("C" + i, 0, 32768, "tiles.chr", 32768 * i);
+  for (let i = 0; i < 16; i++) section("C" + i, 0, 32768, "tiles.chr", 32768 * i);
   let at = 0xb000;
   const addr = Array.from(heights, (h) => (h === 255 ? 0 : (at += 6) - 6));
   source += '\n.segment "FIXED"\n';
@@ -168,7 +176,7 @@ export function makeProject() {
     heights,
     lowTable: addr.map((a) => a & 255),
     highTable: addr.map((a) => a >> 8),
-    directions: Array.from({ length: 60 }, (_, i) => 4 * Math.round((i * 8) / 60)),
+    directions: Array.from({ length: 63 }, (_, i) => 4 * Math.round(((i < 60 ? i : (i - 60) * 20) * 8) / 60)),
   })) {
     source += name + ":\n";
     for (let i = 0; i < vals.length; i += 32) source += ".byte " + vals.slice(i, i + 32).join(",") + "\n";
@@ -188,6 +196,6 @@ export function makeProject() {
     cfg: "MEMORY {\n" + mem + "}\nSEGMENTS {\n" + seg + "}\n",
     ext: "nes",
     views: 60,
-    controls: "D-pad moves, A jumps, B turns, Left+B reverses, Start resets.",
+    controls: "D-pad moves, A jumps, B turns, Left+B reverses, Select toggles three aerial views, Start resets.",
   };
 }

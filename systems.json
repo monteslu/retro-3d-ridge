@@ -28,9 +28,10 @@
     "views": 60,
     "framesPerView": 4,
     "fullTurnSeconds": 3.99335595282381,
-    "sha256": "001152dd4c0768adc56cd786f074cc3858623388afefec2bf1826d3d154e32ea",
-    "controls": "D-pad moves, A jumps, B turns, Left+B reverses, Start resets.",
-    "format": "nes"
+    "sha256": "aad8265577576625703b326cdd402f07cd610bd82a7b3ff85a721830ff2bbd29",
+    "controls": "D-pad moves, A jumps, B turns, Left+B reverses, Select toggles aerial mode, Start resets.",
+    "format": "nes",
+    "aerialViews": 3
   },
   "snes": {
     "fps": 60.098811862348406,

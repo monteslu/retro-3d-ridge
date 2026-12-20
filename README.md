@@ -169,9 +169,15 @@ D-pad moves, A jumps, B turns, Select reverses and Start resets. MBC5 selects th
 
 ### NES
 
-D-pad moves, A jumps, B turns, Left+B reverses, Start resets.
+**Ridge 2.0** adds three overhead views. Press Select to rise above the river. Tap B or Left+B to switch between them, then press Select to return to your original angle. The D-pad moves, A jumps and Start resets.
 
-MMC5 extended attributes let each background cell choose a palette and pattern bank. The camera streams a window across a 768 × 512 map. [Native code](src/nes-main.s) · [Gameplay with sound](downloads/Ridge-nes.mp4?raw=1)
+![Aerial view](screenshots/nes/aerial.png) ![River crossing](screenshots/nes/water.png)
+
+The 60 ground views and three overhead maps share a background tile library. A separate 256 KiB sprite region holds eight poses at 16 sizes. Each sprite tile samples nine points of scenery depth when the maps are built. This reduces flicker at the edges of branches. See also [Benj Edwards’ frame inspector](https://bxfoundry.com/bx3d/oblo_inspector/).
+
+MMC5 extended attributes let each background cell choose a palette and pattern bank. The camera streams a window across a 768 × 512 map. [Native code](src/nes-main.s) · [Gameplay with sound](downloads/Ridge-nes.mp4?raw=1) · [Download the offline NES inspector](downloads/Ridge-nes-inspector.html?raw=1)
+
+Open the downloaded HTML in a browser to step through the 60 orbit views and three aerial views. Click a tile to find where else it appears, or turn on the depth overlay to see where scenery can hide the fox.
 
 On NES, [scrolling](src/nes-scroll.s) and [character drawing](src/nes-actors.s) are separate modules.
 

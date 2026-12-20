@@ -48,6 +48,10 @@ export async function river({ platform, info, step, seq, call, out, video }) {
       step(28),
       step(circle, ...turn),
       step(20),
+      ...(platform === "nes" ? [
+        step(5, "select"), step(54), step(4, "b"), step(38),
+        step(4, "b"), step(35), step(5, "select"), step(20),
+      ] : []),
       ...walk.slice(0, 19),
       step(20),
       step(12, jump),
@@ -77,6 +81,21 @@ export async function river({ platform, info, step, seq, call, out, video }) {
     assert.equal(result.audio.silent, false);
   } else {
     await shot("start");
+    if (platform === "nes") {
+      const checkView = async (index, ...keys) => {
+        await seq(step(4, ...keys), step(16));
+        assert.equal((await mem("system_ram", 2, 1))[0], index);
+      };
+      await checkView(60, "select");
+      await shot("aerial");
+      await checkView(61, "b");
+      await shot("aerial-east");
+      await checkView(62, "b");
+      await shot("aerial-west");
+      await checkView(60, "b");
+      await checkView(62, "left", "b");
+      await checkView(0, "select");
+    }
     await seq(...walk.slice(0, 19), step(20));
     if (platform === "lynx")
       assert.equal((await mem("system_ram", 0x92, 1))[0], 0);
