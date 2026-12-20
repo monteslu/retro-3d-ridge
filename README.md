@@ -139,7 +139,7 @@ Each 2 KiB terrain bank stores two camera angles. A shared lookup table skips bl
 
 The fox has three distance-based poses. Its shadow stays on the ground when it jumps. The second player sprite marks the nearest remaining crystal. Use `node scripts/play.js atari2600` after building to check both rotations, water, jumping, reset and all seven pickups. Add `--video` to capture a playthrough with turns along the route. The download crops the emulator border and scales the capture to 4:3.
 
-Select 3F manually if your emulator does not recognize the 94 KiB image. [Native code](src/atari2600.asm) · [Download ROM](downloads/Ridge-atari2600.bin?raw=1) · [Gameplay with sound](downloads/Ridge-atari2600.mp4?raw=1)
+Replace older copies with the 128 KiB image. RetroDECK Stella detects 3F automatically. Use romdevtools 0.174.1 or later for playback. [Native code](src/atari2600.asm) · [Download ROM](downloads/Ridge-atari2600.bin?raw=1) · [Gameplay with sound](downloads/Ridge-atari2600.mp4?raw=1)
 
 ### MSX1
 

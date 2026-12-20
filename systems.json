@@ -6,7 +6,7 @@
     "views": 28,
     "framesPerView": 9,
     "fullTurnSeconds": 4.205607605151828,
-    "sha256": "545a526b13f9a07d084ccbc443f8494a835eca6dcf8bc939dd782d10d111bf66",
+    "sha256": "d1d37c981137572a8ea707eef2935d137bc0e5a27a2a87632fc744225490e411",
     "controls": "Joystick moves, Fire jumps, Fire + Left/Right turns, Reset restarts. Only the nearest remaining crystal is shown.",
     "format": "bin"
   },
