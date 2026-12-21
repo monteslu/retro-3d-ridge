@@ -115,9 +115,9 @@
     "stepFrames": 16,
     "stepSeconds": 0.32,
     "views": 32,
-    "framesPerView": 8.84375,
-    "fullTurnSeconds": 5.66,
-    "sha256": "4ac74079c3e8470c7f96c8ddc1476b25a01283d49153490ae06954310c7d7e3d",
+    "framesPerView": 4,
+    "fullTurnSeconds": 2.56,
+    "sha256": "14e8086e24efb7a3260cc36cf48a5dc4653a644d33ded82bdcf02ed8c197ad6e",
     "controls": "Joystick moves, Fire jumps, Fire + Right/Left rotates, Fire + Down restarts.",
     "format": "adf"
   },

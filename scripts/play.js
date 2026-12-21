@@ -102,9 +102,9 @@ async function play(){
  if(process.argv.includes("--video")){
    const path=resolve("build/Ridge-"+platform+".mp4");
    const walk=route().slice(0,36).flatMap(dir=>amiga?[step(5,dir),step(15)]:[step(8,dir)]);
-   const steps=[step(32),step(amiga?277:318,...(amiga?["b","right"]:["b"])),step(30),
+   const steps=[step(32),step(amiga?128:318,...(amiga?["b","right"]:["b"])),step(30),
      step(6,amiga?"b":"a"),step(amiga?60:28),...walk,step(28),
-     step(amiga?270:320,...(amiga?["b","left"]:["select"])),step(32)];
+     step(amiga?128:320,...(amiga?["b","left"]:["select"])),step(32)];
    const result=await call("frame",{op:"video",steps,frames:steps.reduce((a,b)=>a+b.frames,0),
      path,video:{scale:amiga?1:4,crf:16,preset:"veryfast"}});
    console.log(path,JSON.stringify(result).slice(0,550),await state());

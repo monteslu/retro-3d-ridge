@@ -16,7 +16,7 @@ const previews = {
   lynx: [32, 160, 102, 48],
   sms: [68, 256, 192, 64],
   gb: [32, 160, 144, 4],
-  amiga: [33, 320, 256, 48],
+  amiga: [33, 320, 240, 48],
   nes: [28, 256, 224, 96],
   snes: [28, 256, 224, 96],
   genesis: [29, 256, 192, 48],
@@ -31,17 +31,7 @@ mkdirSync("previews/v2", { recursive: true });
 for (const [id, [first, w, h, colors]] of Object.entries(previews)) {
   if (process.argv.length > 2 && !process.argv.slice(2).includes(id)) continue;
   const { views, framesPerView, fullTurnSeconds } = systems[id];
-  // The Amiga blitter finishes at slightly variable intervals.
-  const select =
-    id === "amiga"
-      ? [
-          0, 9, 18, 27, 35, 43, 51, 59, 68, 77, 86, 95, 104, 113, 122, 131, 140,
-          149, 158, 167, 176, 185, 194, 203, 212, 221, 230, 239, 248, 256, 265,
-          274,
-        ]
-          .map((n) => "eq(n," + n + ")")
-          .join("+")
-      : "not(mod(n," + framesPerView + "))";
+  const select = "not(mod(n," + framesPerView + "))";
   // NES continues through the pause, three aerial views and return in river.js.
   const filters = [
     "trim=start_frame=" +
@@ -81,7 +71,7 @@ for (const [id, [first, w, h, colors]] of Object.entries(previews)) {
           Math.round((100 * fullTurnSeconds * (views - 1)) / views),
       ),
       "-y",
-      id === "nes" ? "previews/v2/nes-orbit-aerial.gif" : "previews/v2/" + id + ".gif",
+      id === "nes" ? "previews/v2/nes-orbit-aerial.gif" : id === "amiga" ? "previews/v2/amiga-blitter.gif" : "previews/v2/" + id + ".gif",
     ],
     { stdio: "inherit" },
   );

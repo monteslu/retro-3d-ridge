@@ -12,9 +12,9 @@ Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.c
 
 [fantômas’s Atari 8-bit port on AtariAge](https://forums.atariage.com/topic/395756-ridge-a-3d-exploration-game-with-a-rotating-camera-for-the-atari-8-bit-48k-cartridge)
 
-## Ridge 2.0
+## Ridge 2.0.1
 
-[Download all 20 builds for 19 systems](https://github.com/monteslu/retro-3d-ridge/releases/download/v2.0.0/Ridge-ROMs.zip) · [Release notes and videos](https://github.com/monteslu/retro-3d-ridge/releases/tag/v2.0.0)
+[Download all 20 builds for 19 systems](https://github.com/monteslu/retro-3d-ridge/releases/download/v2.0.1/Ridge-ROMs.zip) · [Release notes and videos](https://github.com/monteslu/retro-3d-ridge/releases/tag/v2.0.1)
 
 Turn halfway around the valley to look down on the river, then keep turning to descend through the trees. On NES, press Select to go overhead and B to switch views. Every other build changes elevation as you turn. The Atari 2600 keeps the rise small so the fox stays on screen.
 
@@ -43,7 +43,7 @@ Select a system name for controls and implementation notes. Each animation opens
 | **[MSX2](#msx2)**<br>[ROM](downloads/Ridge-msx2.rom?raw=1) · [Video](downloads/Ridge-msx2.mp4?raw=1) | [<img src="previews/v2/msx2.gif" width="320" alt="MSX2 camera rotation">](screenshots/msx2/) | [<img src="screenshots/msx2/water.png" width="320" alt="The fox wading on MSX2">](screenshots/msx2/water.png) |
 | **[Atari Lynx](#lynx)**<br>[ROM](downloads/Ridge-lynx.lnx?raw=1) · [Video](downloads/Ridge-lynx.mp4?raw=1) | [<img src="previews/v2/lynx.gif" width="320" alt="Atari Lynx camera rotation">](screenshots/lynx/) | [<img src="screenshots/lynx/water.png" width="320" alt="The fox wading on Atari Lynx">](screenshots/lynx/water.png) |
 | **[PC Engine](#pc-engine)**<br>[ROM](downloads/Ridge-pce.pce?raw=1) · [Video](downloads/Ridge-pce.mp4?raw=1) | [<img src="previews/v2/pce.gif" width="320" alt="PC Engine camera rotation">](screenshots/pce/) | [<img src="screenshots/pce/water.png" width="320" alt="The fox wading on PC Engine">](screenshots/pce/water.png) |
-| **[Amiga 500](#amiga-500)**<br>[Disk](downloads/Ridge-amiga.adf?raw=1) · [Video](downloads/Ridge-amiga.mp4?raw=1) | [<img src="previews/v2/amiga.gif" width="320" alt="Amiga 500 camera rotation">](screenshots/amiga/) | [<img src="screenshots/amiga/water.png" width="320" alt="The fox wading on Amiga 500">](screenshots/amiga/water.png) |
+| **[Amiga 500](#amiga-500)**<br>[Disk](downloads/Ridge-amiga.adf?raw=1) · [Video](downloads/Ridge-amiga.mp4?raw=1) | [<img src="previews/v2/amiga-blitter.gif" width="320" alt="Amiga 500 camera rotation">](screenshots/amiga/) | [<img src="screenshots/amiga/water.png" width="320" alt="The fox wading on Amiga 500">](screenshots/amiga/water.png) |
 | **[Genesis](#genesis)**<br>[ROM](downloads/Ridge-genesis.bin?raw=1) · [Video](downloads/Ridge-genesis.mp4?raw=1) | [<img src="previews/v2/genesis.gif" width="320" alt="Genesis camera rotation">](screenshots/genesis/) | [<img src="screenshots/genesis/water.png" width="320" alt="The fox wading on Genesis">](screenshots/genesis/water.png) |
 | **[Super NES](#super-nes)**<br>[ROM](downloads/Ridge-snes.sfc?raw=1) · [Video](downloads/Ridge-snes.mp4?raw=1) | [<img src="previews/v2/snes.gif" width="320" alt="Super NES camera rotation">](screenshots/snes/) | [<img src="screenshots/snes/water.png" width="320" alt="The fox wading on Super NES">](screenshots/snes/water.png) |
 | **[Macintosh II · Mono](#macintosh-ii-preview)**<br>[App](downloads/Ridge-mac.bin?raw=1) · [Video](downloads/Ridge-mac.mp4?raw=1) | [<img src="previews/v2/mac.gif" width="320" alt="Macintosh II · Mono camera rotation">](screenshots/mac/) | [<img src="screenshots/mac/water.png" width="320" alt="The fox wading on Macintosh II · Mono">](screenshots/mac/water.png) |
@@ -133,7 +133,7 @@ On systems where the orchard looked small, the camera now gives the middle of th
 | [`msx2`](src/msx2.js) | ASCII16, V9938 | 60 | 4 | 4.01 s | 8 |
 | [`lynx`](src/lynx.js) | 512 KiB cartridge, Suzy and Mikey | 48 | 5 | 4.00 s | 10 |
 | [`pce`](src/pce.js) | HuCard | 60 | 3 | 3.01 s | 8 |
-| [`amiga`](src/amiga.js) | PAL A500, Copper and blitter | 32 | 8–9 | 5.66 s | 16 |
+| [`amiga`](src/amiga.js) | PAL A500, Copper and blitter | 32 | 4 | 2.56 s | 16 |
 | [`genesis`](src/genesis.js) | 68000 + VDP | 64 | 5 | 5.34 s | 8 |
 | [`snes`](src/snes.js) | Super FX | 60 | 3 | 3.00 s | 16 |
 | [`mac`](src/mac.js) | 68k, Mini vMac preview | 40 | 8 | 5.33 s | 8 |
@@ -243,7 +243,7 @@ The HuC6280 maps view data from the HuCard and transfers a new tilemap to the in
 
 ### Amiga 500
 
-Use the second joystick port (RetroPad 0). Move with the stick, tap fire to jump, hold fire with left or right to orbit and use fire with down to reset. Allow 1,600 PAL frames from cold boot in PUAE. The 68000 expands ten-bit indices into 1,024 planar tile patterns, the blitter copies a scrolling viewport and the Copper swaps display pages. Paula plays the melody and effects. [Game code](src/amiga.c) · [Tile expansion](src/amiga.s)
+Use the second joystick port (RetroPad 0). Move with the stick, tap fire to jump, hold fire with left or right to orbit and use fire with down to reset. Allow 1,600 PAL frames from cold boot in PUAE. At boot the 68000 converts the ten-bit map entries to offsets into a shared atlas of 1,024 tiles. Each 16×4 tile spans one word per plane per line. The blitter lays those words into the valley and copies the scrolling viewport to the hidden page. The Copper swaps pages. A full 32-view turn took 2.56 seconds in the PAL emulator, down from 5.66 seconds. Paula plays the melody and effects. [Game code](src/amiga.c) · [Tile expansion](src/amiga.s)
 
 After building, run `node scripts/play.js gb` or `node scripts/play.js amiga` to test the full turn and every move on the pickup route and refresh the screenshots. Add `--video` for the shorter gameplay recording. The downloadable Amiga video uses 5:4 display metadata for the emulator’s wide pixels.
 

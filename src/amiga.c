@@ -1,4 +1,4 @@
-// PAL A500, 4 interleaved planes. The CPU expands a new angle once.
+// PAL A500, 4 interleaved planes. Agnus expands each new angle from 16x4 tiles.
 // Agnus copies the scrolled viewport to the hidden page before each draw.
 typedef unsigned char B;
 typedef unsigned short U;
@@ -8,7 +8,21 @@ typedef unsigned long L;
 extern const B *const banks[32][2];
 extern const B heights[],actors[];
 extern const U spots[],cells[];
-extern void expand(const B *);
+extern void expand(const U *);
+// Decode ten-bit tile indices to byte offsets once in spare chip RAM.
+// Two 48 KiB tables flank the loaded image and its descending stack.
+static U *offsets(int a) {
+  return (U *)((a<16?0x31000UL:0x70000UL)+(a&15)*3072UL);
+}
+static void unpack(void){
+ for(int a=0;a<32;a++){
+   const B *m=banks[a][0];
+   U *dst=offsets(a);
+   for(int k=0;k<384;k++,m+=5)
+     for(int j=0;j<4;j++)
+       *dst++=(((m[0]>>(6-j*2))&3)<<13)|((U)m[j+1]<<5);
+ }
+}
 static const U palette[]={0x112,0x146,0x179,0x3bc,0x9ee,0x132,0x164,0x282,0x5a3,0x8c4,0xbd6,0xef9,0xf72,0xc43,0xfd5,0xffe};
 static const signed char wave[] __attribute__((aligned(2)))={
  0,26,48,64,79,89,98,103,104,98,90,81,68,54,36,18,
@@ -119,7 +133,7 @@ static void draw(void){
 static void sound(U period){REG(0xb6)=period;volume=40;}
 int main(void){
  init();int previous=0;
- pos=from=spots[0];expand(banks[0][0]);
+ pos=from=spots[0];unpack();expand(offsets(0));
  for(;;){
    U joy=REG(12);
    int fire=!(*(volatile B*)0xbfe001&128);
@@ -128,10 +142,10 @@ int main(void){
    if(walk)walk--;
    if(fire&&(left||right)){
      yaw=(yaw+right-left)&31;
-     expand(banks[yaw][0]);
+     expand(offsets(yaw));
    }else if(fire&&down){
      pos=from=spots[0];walk=found=face=jump=0;
-     if(yaw){yaw=0;expand(banks[0][0]);}
+     if(yaw){yaw=0;expand(offsets(0));}
    }else{
      if(fire&&!previous&&!jump){jump=23;sound(421);}
      if(!walk&&(left||right||up||down)){

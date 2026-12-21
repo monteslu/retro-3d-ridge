@@ -17,10 +17,10 @@ export async function makeProject(){
       const x=p.x>>1;
       poses.set([x,p.y>>1,(p.masks[1]&127)|(x>>1&128)],n*size+cells.readUInt16BE(i*2));
     });
-    for(let y=0;y<256;y+=8)for(let x=0;x<384;x+=8){
+    for(let y=0;y<256;y+=4)for(let x=0;x<384;x+=16){
       const t=new Uint8Array(64);
       for(let j=0;j<64;j++){
-        const a=(y+(j>>3))*1536+2*(x+(j&7));
+        const a=(y+(j>>4))*1536+2*(x+(j&15));
         let wet=0,l=0,w=0;
         for(const d of [0,1,768,769]){
           const v=light[a+d];
@@ -33,12 +33,12 @@ export async function makeProject(){
   }
   const atlas=Buffer.alloc(32768);
   const table=quantize(tiles,1024);
-  for(const tile of tiles)tile.id=match(tile,table).id;
-  for(let i=0;i<tiles.length;i+=1536)joinEdges(tiles.slice(i,i+1536),table,48);
+  for(const tile of tiles)tile.id=match(tile,table,Infinity,16).id;
+  for(let i=0;i<tiles.length;i+=1536)joinEdges(tiles.slice(i,i+1536),table,24,16);
   table.forEach((tile,i)=>{
     tile.forEach((v,j)=>{
       const c=v<66?1+Math.min(3,Math.floor(v/16)):5+Math.min(6,Math.max(0,Math.round((v-80)/15)));
-      for(let p=0;p<4;p++)atlas[i*32+(j>>3)*4+p]|=(c>>p&1)<<(7-(j&7));
+      for(let p=0;p<4;p++)atlas[i*32+(j>>4)*8+p*2+((j>>3)&1)]|=(c>>p&1)<<(7-(j&7));
     });
   });
   for(let pose=0;pose<24;pose++){
