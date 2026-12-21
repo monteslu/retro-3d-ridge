@@ -2,7 +2,7 @@
 
 **One fox, seven amber crystals, nineteen systems.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
 
-**Built with [romdev](https://romdev.org/)** · [GitHub](https://github.com/monteslu/romdev) · [Discord](https://discord.gg/y7fBeNWBrX)
+**Built with [romdev](https://romdev.org/)** · [GitHub](https://github.com/monteslu/romdev) · [Discord](https://discord.gg/y7fBeNWBrX) · [Atari 8-bit cartridge discussion on AtariAge](https://forums.atariage.com/topic/395756-ridge-a-3d-exploration-game-with-a-rotating-camera-for-the-atari-8-bit-48k-cartridge)
 
 We used romdev to compile the games, play through them across nineteen systems, and capture the screenshots and videos. To make your own NES version, run `npx romdevtools` with Node.js 24 or newer, then [give your coding agent this prompt](#build-with-romdev). You can start without cloning Ridge.
 
