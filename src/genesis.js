@@ -47,7 +47,7 @@ function encode(src, limit, palette, patterns) {
 export async function makeProject() {
   const out = Buffer.alloc(32768 * 64);
   for (let n = 0; n < 64; n++) {
-    const { light, project } = view(n, 64, true);
+    const { light, project } = view(n, 64, true, null, null, 1.64);
     const pixels = landscape(light, 352);
     const tiles = [],
       land = [],

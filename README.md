@@ -12,13 +12,15 @@ Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.c
 
 ## Ridge 2.0
 
+[Download all 20 builds for 19 systems](https://github.com/monteslu/retro-3d-ridge/releases/download/v2.0.0/Ridge-ROMs.zip) · [Release notes and videos](https://github.com/monteslu/retro-3d-ridge/releases/tag/v2.0.0)
+
 Turn halfway around the valley to look down on the river, then keep turning to descend through the trees. On NES, press Select to go overhead and B to switch views. Every other build changes elevation as you turn. The Atari 2600 keeps the rise small so the fox stays on screen.
 
 Walk behind a hillside and watch which parts of the fox disappear. Most builds sample nine points per sprite cell. GBA uses finer sections of the character, and the monochrome Mac draws eight strips with separate clipping. The [NES cartridge inspector](downloads/Ridge-nes-inspector.html?raw=1) lets you explore the stored maps and depth data offline.
 
 ## Nineteen systems
 
-Watch the [ten-system reel](downloads/Every-console-is-a-3D-console.mp4?raw=1) or [five more ports in 31 seconds](downloads/Ridge-five-ports.mp4?raw=1).
+Watch the [ten-system reel](https://github.com/monteslu/retro-3d-ridge/releases/download/v2.0.0/Every-console-is-a-3D-console.mp4) or [five more ports in 31 seconds](https://github.com/monteslu/retro-3d-ridge/releases/download/v2.0.0/Ridge-five-ports.mp4).
 
 Follow the fox from the Atari 2600 to the Game Boy Advance. The order roughly reflects how much detail, color and motion each machine can handle in Ridge. Both Macintosh II display modes appear together.
 
@@ -105,6 +107,8 @@ To run from a romdev source checkout instead, install its workspace dependencies
 ## How the camera works
 
 The cartridge ports and color Macintosh version bake camera views at build time. The [monochrome Mac preview](#macintosh-ii-preview) projects the terrain during play.
+
+On systems where the orchard looked small, the camera now gives the middle of the map more screen space. The terrain compresses near the edges so the outer crystals still fit in each view. The same projection places the fox, trees and crystals.
 
 1. [The orchard](src/orchard.js) samples a height field, a winding river and tree canopies. A depth buffer records which surface is closest from each camera angle. Try changing the bends in `river(z)` and rebuilding one system.
 2. [The projection tables](src/world.js) place each walkable cell of the 32 × 32 grid on screen. Depth samples mark the parts of the fox hidden by the hillside or a tree. The [fox model](src/art.js) supplies directional poses for several platforms.
