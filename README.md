@@ -2,13 +2,15 @@
 
 **One fox, seven amber crystals, nineteen systems.** Cross the river, climb the hills and rotate the camera to find the crystals hidden by the orchard. Each version runs its own game code and sound on the target system.
 
-**Built with [romdev](https://romdev.org/)** · [GitHub](https://github.com/monteslu/romdev) · [Discord](https://discord.gg/y7fBeNWBrX) · [fantômas’s Atari 8-bit port on AtariAge](https://forums.atariage.com/topic/395756-ridge-a-3d-exploration-game-with-a-rotating-camera-for-the-atari-8-bit-48k-cartridge)
+**Built with [romdev](https://romdev.org/)** · [GitHub](https://github.com/monteslu/romdev) · [Discord](https://discord.gg/y7fBeNWBrX)
 
 We used romdev to compile the games, play through them across nineteen systems, and capture the screenshots and videos. To make your own NES version, run `npx romdevtools` with Node.js 24 or newer, then [give your coding agent this prompt](#build-with-romdev). You can start without cloning Ridge.
 
 Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.com/bx3d/). Seeing Benj rotate a 3D landscape on the NES inspired us to try the technique across nineteen retro systems.
 
 [Games and screenshots](#nineteen-systems) · [Build with romdev](#build-with-romdev) · [Camera and timing](#how-the-camera-works) · [Controls and code](#controls-and-implementation)
+
+[fantômas’s Atari 8-bit port on AtariAge](https://forums.atariage.com/topic/395756-ridge-a-3d-exploration-game-with-a-rotating-camera-for-the-atari-8-bit-48k-cartridge)
 
 ## Ridge 2.0
 
