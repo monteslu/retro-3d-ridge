@@ -42,11 +42,12 @@ for (const [id, [first, w, h, colors]] of Object.entries(previews)) {
           .map((n) => "eq(n," + n + ")")
           .join("+")
       : "not(mod(n," + framesPerView + "))";
+  // NES continues through the pause, three aerial views and return in river.js.
   const filters = [
     "trim=start_frame=" +
       first +
       ":end_frame=" +
-      (first + views * framesPerView),
+      (first + views * framesPerView + (id === "nes" ? 184 : 0)),
     "select='" + select + "'",
     "settb=1/100,setpts=round(N*" + (100 * fullTurnSeconds) / views + ")",
     ...(id === "c64" ? ["crop=960:600:96:105:exact=1"] : []),
@@ -80,7 +81,7 @@ for (const [id, [first, w, h, colors]] of Object.entries(previews)) {
           Math.round((100 * fullTurnSeconds * (views - 1)) / views),
       ),
       "-y",
-      "previews/" + id + ".gif",
+      id === "nes" ? "previews/nes-orbit-aerial.gif" : "previews/" + id + ".gif",
     ],
     { stdio: "inherit" },
   );
