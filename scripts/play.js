@@ -1,3 +1,4 @@
+import {display} from "./display.js";
 import {target} from "./targets.js";
 // Use romdev's registered tools to play the built media and capture native frames.
 import {server} from "./server.js";
@@ -144,7 +145,7 @@ async function play(){
  assert.equal(Buffer.from(await state(),"hex")[3],127);
  await shot("finish");
 }
-try {await play();} finally {if(http)await http("host",{op:"shutdown"});else await clearHost(key);}
+try {await play(); display(platform,out,process.argv.includes("--video"));} finally {if(http)await http("host",{op:"shutdown"});else await clearHost(key);}
 
 async function playSMS(){
  const ram=async()=>Buffer.from(await state(),"hex");

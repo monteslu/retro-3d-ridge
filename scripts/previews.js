@@ -27,7 +27,7 @@ const previews = {
   pce: [27, 256, 224, 48],
 };
 
-mkdirSync("previews", { recursive: true });
+mkdirSync("previews/v2", { recursive: true });
 for (const [id, [first, w, h, colors]] of Object.entries(previews)) {
   if (process.argv.length > 2 && !process.argv.slice(2).includes(id)) continue;
   const { views, framesPerView, fullTurnSeconds } = systems[id];
@@ -81,7 +81,7 @@ for (const [id, [first, w, h, colors]] of Object.entries(previews)) {
           Math.round((100 * fullTurnSeconds * (views - 1)) / views),
       ),
       "-y",
-      id === "nes" ? "previews/nes-orbit-aerial.gif" : "previews/" + id + ".gif",
+      id === "nes" ? "previews/v2/nes-orbit-aerial.gif" : "previews/v2/" + id + ".gif",
     ],
     { stdio: "inherit" },
   );
