@@ -40,7 +40,7 @@
     "views": 60,
     "framesPerView": 3,
     "fullTurnSeconds": 2.995067529991705,
-    "sha256": "e99c38cf8b9813847fdb0f712a28a0fe98751b4d7303edc5700b006a7ffcf126",
+    "sha256": "520f704049f6548bf9f31b8c0376ddf780308c21838a1b5368abc7fd5a3d4e09",
     "controls": "D-pad moves, A jumps, B or R turns, L reverses, Start resets.",
     "format": "sfc"
   },

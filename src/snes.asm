@@ -1,7 +1,7 @@
 lorom
 org $00ffc0
- db "RIDGE SUPER FX       "
- db $20,$15,$0b,$05,$01,$33,$00
+ db "RIDGE                "
+ db $20,$00,$0b,$00,$01,$33,$00
  dw $ffff,$0000
 org $00fffc
  dw reset,reset
@@ -28,6 +28,13 @@ reset:
  stz $2130
  stz $2131
  stz $2133
+ ; A flash cart menu can leave mosaic and windows on.
+ stz $2106
+ stz $2123
+ stz $2124
+ stz $2125
+ stz $212e
+ stz $212f
  lda #$11
  sta $212c
  lda #$03
@@ -68,18 +75,6 @@ objPal:
  stx $4305
  sta $420b
  jsr UploadTune
- ldx #$0000
-copyRunner:
- lda runner,x
- sta $0500,x
- inx
- cpx.w #(endRunner-runner)
- bne copyRunner
- stz $3034
- stz $3038
- stz $3039
- lda #$80
- sta $3037
  ldx #$021f
 clear:
  stz $0200,x
@@ -335,28 +330,27 @@ locate:
  asl
  tay
  lda [$20],y
- sta $3002
+ sta $64
  iny
  iny
  lda [$20],y
- sta $3006
+ sta $66
  lda $00
  asl
  asl
  asl
  tay
  lda [$20],y
- sta $3004
+ sta $68
  iny
  iny
  lda [$20],y
- sta $3008
- lda $06
- sta $300a
- sep #$20
- jsr $0500
- rep #$20
- lda $300c
+ sta $6a
+ ldx #$0002
+ jsr between
+ sta $26
+ ldx #$0000
+ jsr between
  sta $24
  sec
  sbc #$0080
@@ -368,8 +362,7 @@ locate:
  lda #$0100
 .sx:
  sta $28
- lda $300e
- sta $26
+ lda $26
  sec
  sbc #$0088
  bpl .y
@@ -451,27 +444,28 @@ locate:
  adc $44
  sta $44
  rts
-; Work from WRAM while the GSU owns cartridge ROM.
-runner:
- lda #$18
- sta $303a
- lda.b #gsu
- sta $301e
- lda.b #gsu>>8
- sta $301f
-.wait:
- lda $3030
- and #$20
- bne .wait
- stz $303a
+; A = from + ((to - from) * step >> 4). The PPU multiplies 16 by 8 bits.
+between:
+ lda $68,x
+ sec
+ sbc $64,x
+ sep #$20
+ sta $211b
+ xba
+ sta $211b
+ lda $06
+ sta $211c
+ rep #$20
+ lda $2134
+ ldy #$0004
+.shift:
+ cmp #$8000
+ ror
+ dey
+ bne .shift
+ clc
+ adc $64,x
  rts
-endRunner:
-gsu:
- ; R6 = R1 + ((R2 - R1) * R5 >> 4), R7 likewise for y.
- db $b2,$61,$85,$96,$96,$96,$96,$51,$20,$16
- db $b4,$63,$85,$96,$96,$96,$96,$53,$20,$17
- db $00,$01
-
 draw:
  ldx #$0060
  lda #$f000
