@@ -3,14 +3,15 @@ import { render, heights, points, cell } from "./orchard.js";
 import { art } from "./art.js";
 export { heights, points, cell };
 
-export function view(angleIndex, viewCount = 60, useReflections = false, coverage = null, samples = null, zoom = 1) {
+export function view(angleIndex, viewCount = 60, useReflections = false, coverage = null, samples = null, zoom = 1, steady = false) {
   // Normalize before trigonometry so a full turn cannot round a half-pixel differently.
   angleIndex %= viewCount;
   if (angleIndex < 0) angleIndex += viewCount;
   const bank = Buffer.alloc(16384);
   // Spend the opposite side of the orbit high above the valley. Keep the
   // initial heading low and ease in both directions through the wrap.
-  const lift = Math.sin(Math.PI * angleIndex / viewCount) ** 4;
+  // A steady camera (the N64's second version) keeps the low height.
+  const lift = steady ? 0 : Math.sin(Math.PI * angleIndex / viewCount) ** 4;
   const light = render((60 * angleIndex) / viewCount, bank, useReflections, coverage, samples, lift, footprint, true, zoom);
   let at = 12288;
   const project = Array.from(heights, (h) => {

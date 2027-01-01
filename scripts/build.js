@@ -20,7 +20,7 @@ if (platform === "all") {
       console.log("Skipping Atari 5200. See README for plugin setup.");
       continue;
     }
-    if (id === "n64" && !process.env.RIDGE_N64) {
+    if (id.startsWith("n64") && !process.env.RIDGE_N64) {
       console.log("Skipping N64. Its cartridge targets real hardware. See README.");
       continue;
     }
