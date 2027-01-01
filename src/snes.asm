@@ -368,9 +368,10 @@ locate:
  bpl .y
  lda #$0000
 .y:
- cmp #$0120
+ ; The map is 392 lines tall and the PPU skips the first line.
+ cmp #$00a7
  bcc .sy
- lda #$0120
+ lda #$00a7
 .sy:
  sta $2a
  lda $24

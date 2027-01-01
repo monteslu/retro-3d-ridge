@@ -257,7 +257,7 @@ The VDP fills a second set of patterns and latches scrolling and the map togethe
 
 D-pad moves, A jumps, B or R turns, L reverses, Start resets.
 
-The PPU’s multiplier interpolates the fox’s position, so the cartridge needs no extra chip. DMA fills an inactive tilemap, then swaps in 128 high-detail tiles to preserve edges. Six shoreline palettes follow the light on the grass. The [SPC700 score for *River Walk*](src/snes-music.js) runs independently of the camera, with a separate voice for pickups. [Native code](src/snes.asm) · [Gameplay with sound](downloads/Ridge-snes.mp4?raw=1)
+The PPU’s multiplier interpolates the fox’s position, so the cartridge needs no extra chip. DMA fills an inactive tilemap, then swaps in 128 high-detail tiles to preserve edges. Six shoreline palettes follow the light on the grass. The camera keeps its low height all the way round, without the lens most ports use to enlarge the middle of the map, and the map is drawn for the console’s 8:7 pixels, so trees stay round on a 4:3 television. The [SPC700 score for *River Walk*](src/snes-music.js) runs independently of the camera, with a separate voice for pickups. [Native code](src/snes.asm) · [Gameplay with sound](downloads/Ridge-snes.mp4?raw=1)
 
 ### Macintosh II preview
 

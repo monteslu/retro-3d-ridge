@@ -6,6 +6,29 @@ import { view, fox, heights, points, cell } from "./world.js";
 import { art } from "./art.js";
 // Each shoreline palette centers nine grass shades on the local lighting.
 const centers = [3, 5, 7, 9, 11, 13];
+// The 768 x 512 world becomes 512 x 392. With the console's 8:7 pixels both
+// axes then shrink equally and trees stay round on a 4:3 television. The
+// camera keeps its low height all the way round and uses no lens.
+const HEIGHT = 392;
+// One bit for each 8 x 8 cell of the fox that scenery hides.
+function masks(p, i, angle, { depth, depthScale, clipSlope }) {
+  const t = (angle * 2 * Math.PI) / 60;
+  const z = Math.sin(t) * ((i % 32) - 16) + Math.cos(t) * ((i >> 5) - 16) + (depthScale * heights[i]) / 12;
+  return [-12, 0, 12].map((dx) => {
+    let mask = 0;
+    for (let bit = 0; bit < 8; bit++) {
+      const rise = Math.round(((4 + bit * 8) * 512) / HEIGHT);
+      let hits = 0;
+      for (const v of [-4, 0, 4])
+        for (const u of [-4, 0, 4]) {
+          const x = p.x + dx + u;
+          if (x >= 0 && x < 768 && depth[(p.y - rise + v) * 3072 + 2 * x] > z + 0.77 + rise * clipSlope) hits++;
+        }
+      if (hits >= 5) mask |= 1 << bit;
+    }
+    return mask;
+  });
+}
 const shade = (center, slot) => Math.max(1, Math.min(15, center + slot - 5));
 function bake() {
   const banks = [],
@@ -15,18 +38,18 @@ function bake() {
   const groups = [[], [], []];
   const pix = new Uint8Array(60 * 4096 * 64);
   for (let n = 0; n < 60; n++) {
-    const { light, project } = view(n, 60, true, null, null, 1.44);
-    const pixels = landscape(light, 512);
+    const samples = {}, { light, project } = view(n, 60, true, null, samples, 1, true);
+    const pixels = landscape(light, HEIGHT);
     const bank = Buffer.alloc(20480);
     banks.push(bank);
     project.forEach((p, i) => {
       if (!p) return;
       let off = 8192 + 8 * i;
       bank.writeUInt16LE(Math.round((p.x * 2) / 3), off);
-      bank.writeUInt16LE(p.y, off + 2);
-      bank.set([...p.masks, p.size | (p.hidden ? 128 : 0)], off + 4);
+      bank.writeUInt16LE(Math.round((p.y * HEIGHT) / 512), off + 2);
+      bank.set([...masks(p, i, n, samples), p.size | (p.hidden ? 128 : 0)], off + 4);
     });
-    for (let y = 0; y < 64; y++)
+    for (let y = 0; y < HEIGHT / 8; y++)
       for (let x = 0; x < 64; x++) {
         const id = n * 4096 + ((y & 32) << 6) + ((x & 32) << 5) + (y % 32) * 32 + (x % 32);
         let water = 0;
