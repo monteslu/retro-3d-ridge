@@ -150,13 +150,7 @@ static int apart(int a, int b) {
   int d = (a - b) & (VIEWS - 1);
   return d > VIEWS / 2 ? VIEWS - d : d;
 }
-// The top rows of each picture hold the compressed far shore, where the
-// shared lens leaves streaks, so the window starts below them. The steady
-// version has no lens and shows its pictures from the top.
-#ifndef TOP
-#define TOP 20
-#endif
-static int scroll_y(int y) { return y < 140 + TOP ? TOP : y > HEIGHT - 100 ? HEIGHT - 240 : y - 140; }
+static int scroll_y(int y) { return y < 140 ? 0 : y > HEIGHT - 100 ? HEIGHT - 240 : y - 140; }
 static int rows_ready(int s, int y0, int y1) {
   int top = slot[s].top, bottom = slot[s].bottom;
   if (!DONE(slot[s].window))

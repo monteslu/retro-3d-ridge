@@ -51,7 +51,6 @@ Select a system name for controls and implementation notes. Each animation opens
 | **[GameTank](#gametank)**<br>[ROM](downloads/Ridge-gametank.gtr?raw=1) · [Video](downloads/Ridge-gametank.mp4?raw=1) | [<img src="previews/v2/gametank.gif" width="320" alt="GameTank camera rotation">](screenshots/gametank/) | [<img src="screenshots/gametank/water.png" width="320" alt="The fox wading on GameTank">](screenshots/gametank/water.png) |
 | **[Game Boy Advance](#game-boy-advance)**<br>[ROM](downloads/Ridge-gba.gba?raw=1) · [Video](downloads/Ridge-gba.mp4?raw=1) | [<img src="previews/v2/gba.gif" width="320" alt="Game Boy Advance camera rotation">](screenshots/gba/) | [<img src="screenshots/gba/water.png" width="320" alt="The fox wading on Game Boy Advance">](screenshots/gba/water.png) |
 | **[Nintendo 64](#nintendo-64)**<br>[ROM](downloads/Ridge-n64.z64?raw=1) | [<img src="screenshots/n64/start.png" width="320" alt="Nintendo 64 valley">](screenshots/n64/) | [<img src="screenshots/n64/finish.png" width="320" alt="All seven crystals on Nintendo 64">](screenshots/n64/finish.png) |
-| **[Nintendo 64, steady camera](#nintendo-64)**<br>[ROM](downloads/Ridge-n64steady.z64?raw=1) | [<img src="screenshots/n64steady/start.png" width="320" alt="Nintendo 64 valley from a steady camera">](screenshots/n64steady/) | [<img src="screenshots/n64steady/finish.png" width="320" alt="All seven crystals on the steady Nintendo 64 version">](screenshots/n64steady/finish.png) |
 
 All captures come from romdev emulators. Physical hardware and flash cartridges are untested. Both Mac applications require the [Mini vMac preview plugin](#macintosh-ii-preview).
 
@@ -142,8 +141,7 @@ On systems where the orchard looked small, the camera now gives the middle of th
 | [`maccolor`](src/maccolor.js) | 68k, Color QuickDraw preview | 48 | 6 | 4.80 s | 6 |
 | [`gametank`](src/gametank.js) | 2 MiB Flash2M, GRAM and blitter | 96 | 2 | 3.20 s | 8 |
 | [`gba`](src/gba.js) | ARM7TDMI, Mode 4 | 128 | 2 | 4.29 s | 8 |
-| [`n64`](src/n64.js) | PI streaming, RDP copy mode, libdragon IPL3 | 128 | 2 | 4.27 s | 8 |
-| [`n64steady`](src/n64steady.js) | Same, steady camera, no lens | 128 | 2 | 4.27 s | 8 |
+| [`n64`](src/n64.js) | PI streaming, RDP copy mode, steady camera, libdragon IPL3 | 128 | 2 | 4.27 s | 8 |
 
 ## Controls and implementation
 
@@ -289,9 +287,9 @@ Like the other cartridges, the N64 draws baked views. [The generator](src/n64.js
 
 The PI streams angles from the cartridge into three RDRAM slots while you play. A turn loads the masks the next frame needs and the rows around the fox first, about 130 KB, and the rest of the angle once the camera stops, so a real cartridge bus of about 5 MB/s keeps up with the full turn speed. Play runs once per vertical blank and every frame is shown at the next blank, so the game holds 60 frames per second. The Audio Interface's interrupt queues each 25 ms buffer of River Walk, independent of drawing.
 
-A second version, `n64steady`, bakes the same angles with the camera kept at its low height all the way round and without the lens that enlarges the middle of the map. Trees keep their shape as the camera turns, where the shared method squashes them into discs on the far side of the orbit and narrows them near the edges. It shows each picture from the top row, since the lens streaks are gone. Compare [the half turn in the original](screenshots/n64/orbit.png) with [the steady one](screenshots/n64steady/orbit.png).
+Unlike the other ports, the camera keeps its low height all the way round and there is no lens enlarging the middle of the map. Trees keep their shape as the camera turns, where the shared method squashes them into discs on the far side of the orbit and narrows them near the edges. See [the half turn](screenshots/n64/orbit.png).
 
-The cartridge boots through romdev's copy of the libdragon NTSC IPL3 and is meant for flash carts and accurate emulators. In RetroArch's Mupen64Plus-Next core, set the RDP and RSP plugins to ParaLLEl; the default GLideN64 renderer shows a black screen. The screenshots come from ParaLLEl-N64 with the Angrylion RDP and the cxd4 RSP, running the same payload behind romdev's preview loader, where a route through all seven crystals held 60 frames per second, also with a test build that slows cartridge copies to real-hardware speed. romdev's default emulator cannot boot the libdragon IPL3, so `npm test` skips both N64 targets unless `RIDGE_N64=1` is set. Build them with `npm run build -- n64` and `npm run build -- n64steady`. Real hardware is untested.
+The cartridge boots through romdev's copy of the libdragon NTSC IPL3 and is meant for flash carts and accurate emulators. In RetroArch's Mupen64Plus-Next core, set the RDP and RSP plugins to ParaLLEl; the default GLideN64 renderer shows a black screen. The screenshots come from ParaLLEl-N64 with the Angrylion RDP and the cxd4 RSP, running the same payload behind romdev's preview loader, where a route through all seven crystals held 60 frames per second, also with a test build that slows cartridge copies to real-hardware speed. romdev's default emulator cannot boot the libdragon IPL3, so `npm test` skips the N64 unless `RIDGE_N64=1` is set. Build it with `npm run build -- n64`. Real hardware is untested.
 
 ## Check a build
 

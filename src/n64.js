@@ -8,16 +8,18 @@ import { colors, gradient, actors } from "./gba.js";
 // The N64 bakes its views like the other cartridges. Each angle is the
 // GBA's 512 x 344 gradient picture, stored whole as an 8-bit colour-indexed
 // texture after the boot payload, with the same projection and depth masks
-// for the fox. The cartridge streams the current angle into RDRAM by PI DMA,
-// and the RDP copies the visible window to the screen.
-export const VIEWS = 128, WIDTH = 512, HEIGHT = 344, ZOOM = 1.34;
+// for the fox. Unlike the other ports, the camera stays at its low height all
+// the way round and no lens enlarges the middle of the map, so trees keep
+// their shape as the camera turns. The cartridge streams the current angle
+// into RDRAM by PI DMA, and the RDP copies the visible window to the screen.
+export const VIEWS = 128, WIDTH = 512, HEIGHT = 344;
 const SPOTS = WIDTH * HEIGHT, SLOT = SPOTS + 1024 * 48, POSES = 0x101000, PLACES = 0x161000, FIRST = 0x1e1000;
 // One angle: the picture, then 1024 big-endian mask records of twelve
 // words, one bit for every two rows of the fox hidden by scenery. Screen
 // places for every angle go in a separate table the console keeps in RDRAM,
 // so it can start loading the rows around the fox before an angle arrives.
-function angle(a, places, steady) {
-  const samples = {}, { project } = view(a, VIEWS, true, null, samples, steady ? 1 : ZOOM, steady);
+function angle(a, places) {
+  const samples = {}, { project } = view(a, VIEWS, true, null, samples, 1, true);
   const out = Buffer.alloc(SLOT);
   for (let y = 0; y < HEIGHT; y++)
     for (let x = 0; x < WIDTH; x++) out[y * WIDTH + x] = gradient(samples.light, x, y);
@@ -45,12 +47,12 @@ function angle(a, places, steady) {
   return out;
 }
 // Poses for 16 sprite sizes, 3 actions and 8 directions, as palette indices.
-function data(steady) {
+function data() {
   const poses = actors(), places = Buffer.alloc(FIRST - PLACES);
   if (poses.length > PLACES - POSES || VIEWS * 4096 > places.length) throw Error("N64 tables overflow");
   const out = Buffer.alloc(FIRST - POSES + VIEWS * SLOT);
   poses.copy(out, 0);
-  for (let a = 0; a < VIEWS; a++) angle(a, places, steady).copy(out, FIRST - POSES + a * SLOT);
+  for (let a = 0; a < VIEWS; a++) angle(a, places).copy(out, FIRST - POSES + a * SLOT);
   places.copy(out, PLACES - POSES);
   return out;
 }
@@ -138,24 +140,21 @@ const lle = (name) => readFileSync(new URL("src/platforms/n64/lib/c/lle/" + name
 // The cartridge boots through romdev's copy of libdragon's NTSC compatible
 // IPL3 (see its LICENSE-libdragon.md). It loads the same 1 MiB payload.
 const forwarder = Buffer.from("8c080ff08c090ff4240a0005408a5800010948212529fff840884000408948000000000d", "hex");
-function cartridge(rom, steady) {
+function cartridge(rom) {
   if (rom.length !== 0x101000 || rom.readUInt32BE(8) !== 0x80000400 || !rom.includes(forwarder, 0x1000))
     throw Error("N64 image is not a flat 1 MiB romdev payload with the RSP forwarder");
   const boot = Buffer.from(readFileSync(new URL("src/platforms/n64/boot/compat.ipl3", romdevRoot())));
   if (createHash("sha256").update(boot).digest("hex") !== "f522db2e31a701f82597f399e76d55c9487760d015aff9d90176b463ae39a068")
     throw Error("Unexpected N64 boot block");
-  boot.write((steady ? "RIDGE STEADY" : "RIDGE").padEnd(20), 0x20, 20, "ascii");
-  boot.write(steady ? "NRGS" : "NRGE", 0x3b, 4, "ascii");
-  return Buffer.concat([boot, rom.subarray(0x1000), data(steady)]);
+  boot.write("RIDGE".padEnd(20), 0x20, 20, "ascii");
+  boot.write("NRGE", 0x3b, 4, "ascii");
+  return Buffer.concat([boot, rom.subarray(0x1000), data()]);
 }
-// The steady version bakes every angle with the camera at the low height
-// and without the lens that enlarges the middle of the map, so trees keep
-// their shape as the camera turns. See src/n64steady.js.
-export function makeProject(steady = false) {
+export function makeProject() {
   const defs =
     "#define VIEWS " + VIEWS + "\n#define WIDTH " + WIDTH + "\n#define HEIGHT " + HEIGHT +
     "\n#define SLOT " + SLOT + "\n#define SPOTS " + SPOTS + "\n#define POSES " + POSES +
-    "\n#define PLACES " + PLACES + "\n#define FIRST " + FIRST + "\n" + (steady ? "#define TOP 0\n" : "") +
+    "\n#define PLACES " + PLACES + "\n#define FIRST " + FIRST + "\n" +
     array("unsigned char", "height", heights) +
     array("int", "gems", points.map(cell)) +
     "static const unsigned short tlut[256] __attribute__((aligned(8)))={" + tlut().join(",") + "};\n";
@@ -167,6 +166,6 @@ export function makeProject(steady = false) {
       "main.c": defs + readFileSync("src/n64.c", "utf8"),
       "n64.c": '__asm__(".set arch=vr4300");\n' + lle("n64.c") + rdp,
     },
-    pack: (rom) => cartridge(rom, steady),
+    pack: cartridge,
   };
 }

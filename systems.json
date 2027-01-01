@@ -230,17 +230,6 @@
     "fullTurnSeconds": 4.266666666666667,
     "controls": "D-pad walks, A jumps, B or R turns, L, Z or Left + B reverses, Start resets.",
     "format": "z64",
-    "sha256": "1e3cca3d4c3d9bb767411bf6d6bc5c5bbbdea51a4d63c8103dc58f77d730c188"
-  },
-  "n64steady": {
-    "fps": 60,
-    "stepFrames": 8,
-    "stepSeconds": 0.13333333333333333,
-    "views": 128,
-    "framesPerView": 2,
-    "fullTurnSeconds": 4.266666666666667,
-    "controls": "D-pad walks, A jumps, B or R turns, L, Z or Left + B reverses, Start resets.",
-    "format": "z64",
-    "sha256": "3b57af85d3237f0f2f9d28d67f5ac520a736234e3053b861abdad1c02c2a1e71"
+    "sha256": "70bf703e78f20a87e7ceb62ac2fc018c5b3409d897dd7706a653b343e1a44365"
   }
 }

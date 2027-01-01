@@ -10,7 +10,7 @@ export function view(angleIndex, viewCount = 60, useReflections = false, coverag
   const bank = Buffer.alloc(16384);
   // Spend the opposite side of the orbit high above the valley. Keep the
   // initial heading low and ease in both directions through the wrap.
-  // A steady camera (the N64's second version) keeps the low height.
+  // A steady camera (the N64's) keeps the low height.
   const lift = steady ? 0 : Math.sin(Math.PI * angleIndex / viewCount) ** 4;
   const light = render((60 * angleIndex) / viewCount, bank, useReflections, coverage, samples, lift, footprint, true, zoom);
   let at = 12288;
