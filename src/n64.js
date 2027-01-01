@@ -42,7 +42,7 @@ function shade(x, z) {
   return terrain(x, z) > 0 ? mix(green, blue, t * t) : mix(blue, green, (1 - t) * 0.5);
 }
 function ground() {
-  const y = [], color = [], runs = [];
+  const y = [], color = [];
   for (let j = 0; j < GRID; j++)
     for (let i = 0; i < GRID; i++) {
       // Grid rows run along the N64's +z, which is the orchard's -z.
@@ -50,25 +50,35 @@ function ground() {
       y.push(unit(terrain(x, -z) * LIFT));
       color.push(rgb(shade(x, -z)));
     }
-  // Runs of up to 6 cells store their row, first column, cell count and a
-  // bounding sphere, so the CPU can skip runs outside the view.
-  for (let j = 0; j + 1 < GRID; j++) {
-    let i = 0;
-    while (i + 1 < GRID) {
-      const drawn = (c) => c + 1 < GRID && Math.hypot(-SPAN + (c + 0.5) * STEP, SPAN - (j + 0.5) * STEP) < RIM;
-      if (!drawn(i)) { i++; continue; }
-      let n = 0;
-      while (n < 6 && drawn(i + n)) n++;
-      const x0 = -SPAN + i * STEP, x1 = x0 + n * STEP, z = SPAN - (j + 0.5) * STEP;
+  // Blocks of 2 x 2 cells for distant ground: one quad on the corner
+  // vertices, with the same row, column and bounding sphere layout.
+  const blocks = [];
+  const inside = (c, r) => c + 1 < GRID && r + 1 < GRID && Math.hypot(-SPAN + (c + 0.5) * STEP, SPAN - (r + 0.5) * STEP) < RIM;
+  for (let j = 0; j + 2 < GRID; j += 2)
+    for (let i = 0; i + 2 < GRID; i += 2) {
+      if (!(inside(i, j) || inside(i + 1, j) || inside(i, j + 1) || inside(i + 1, j + 1))) continue;
       let top = -1e9, low = 1e9;
-      for (let c = i; c <= i + n; c++)
-        for (const r of [j, j + 1]) { top = Math.max(top, y[r * GRID + c]); low = Math.min(low, y[r * GRID + c]); }
-      const half = Math.hypot((x1 - x0) / 2, STEP / 2, (top - low) / 512);
-      runs.push(j, i, n, unit((x0 + x1) / 2) >> 4, (top + low) >> 5, unit(z) >> 4, Math.ceil(unit(half) / 16));
-      i += n;
+      for (let r = j; r <= j + 2; r++)
+        for (let c = i; c <= i + 2; c++) { top = Math.max(top, y[r * GRID + c]); low = Math.min(low, y[r * GRID + c]); }
+      const half = Math.hypot(STEP, STEP, (top - low) / 512);
+      blocks.push(j, i, unit(-SPAN + (i + 1) * STEP) >> 4, (top + low) >> 5, unit(SPAN - (j + 1) * STEP) >> 4, Math.ceil(unit(half) / 16));
     }
-  }
-  return { y, color, runs };
+  // Groups of 2 x 2 blocks for the farthest ground, with their bounding
+  // sphere and the indices of their blocks (-1 where a block is missing).
+  const index = new Map();
+  for (let n = 0; n < blocks.length / 6; n++) index.set(blocks[6 * n] * 64 + blocks[6 * n + 1], n);
+  const groups = [];
+  for (let j = 0; j + 2 < GRID; j += 4)
+    for (let i = 0; i + 2 < GRID; i += 4) {
+      const kids = [[j, i], [j, i + 2], [j + 2, i], [j + 2, i + 2]].map(([r, c]) => index.get(r * 64 + c) ?? -1);
+      if (kids.every((k) => k < 0)) continue;
+      let top = -1e9, low = 1e9;
+      for (let r = j; r <= Math.min(j + 4, GRID - 1); r++)
+        for (let c = i; c <= Math.min(i + 4, GRID - 1); c++) { top = Math.max(top, y[r * GRID + c]); low = Math.min(low, y[r * GRID + c]); }
+      const half = Math.hypot(2 * STEP, 2 * STEP, (top - low) / 512);
+      groups.push(j, i, unit(-SPAN + (i + 2) * STEP) >> 4, (top + low) >> 5, unit(SPAN - (j + 2) * STEP) >> 4, Math.ceil(unit(half) / 16), ...kids);
+    }
+  return { y, color, blocks, groups };
 }
 // Fox poses from the shared model as 24 x 40 RGBA 5551 textures. The game
 // draws them as texture rectangles, so the fox always faces the camera.
@@ -102,8 +112,6 @@ const array = (type, name, values) => "static const " + type + " " + name + "[]=
 // calls to fill that list from cached memory and present at vertical blank.
 const rdp = `
 #define DL_WORDS ((0x00380000u - DL_ADDR) / 4 - 16)
-#define MI_INTR (*(volatile unsigned int *)0xA4300008u)
-static unsigned int frames_waited;
 void rdp_begin(void)
 {
     dl = (volatile unsigned int *)(0x80000000u | DL_ADDR);
@@ -143,21 +151,22 @@ void rdp_run(void)
     SP_PC = 0;
     SP(SP_STATUS) = 0x00105;
 }
-/* Wait for the RDP, then show the frame. Hold each frame for two vertical
-   blanks unless drawing already took longer than one. */
+/* Wait for the RDP, then hand the frame to the vertical blank interrupt,
+   which shows it once two blanks have passed since the last frame, so the
+   picture changes at a steady 30 Hz without tearing. Drawing waits until
+   the swap, because the other buffer is still on screen until then. */
+volatile unsigned int flip_to, vblanks, flipped_at;
 void rdp_present(void)
 {
-    int i, late;
+    int i;
     for (i = 0; i < 8000000 && !(SP(SP_STATUS) & 1u); i++) { }
     for (i = 0; i < 8000000 && (DP(3) & 0x160u); i++) { }
-    late = (MI_INTR & 8u) != 0;
-    for (i = 0; i < 8000000 && !(MI_INTR & 8u); i++) { }
-    VI(4) = 0;
-    if (!late) {
-        for (i = 0; i < 8000000 && !(MI_INTR & 8u); i++) { }
-        VI(4) = 0;
+    flip_to = back_buffer;
+    for (i = 0; i < 8000000 && flip_to; i++) { }
+    if (flip_to) {   /* no interrupt came: swap anyway */
+        VI(1) = back_buffer;
+        flip_to = 0;
     }
-    VI(1) = back_buffer;
     back_buffer = back_buffer == FB_ADDR ? FB_ALT : FB_ADDR;
 }
 `;
@@ -182,13 +191,14 @@ export function makeProject() {
   const mesh = ground();
   const trees = forest.flatMap(([x, z, r, h]) => [unit(x), unit(-z), unit(r), unit(h * LIFT)]);
   const defs =
-    "#define GRID " + GRID + "\n#define SPAN " + SPAN + "\n#define RUNS " + mesh.runs.length / 7 +
-    "\n#define TREES " + forest.length + "\n" +
+    "#define GRID " + GRID + "\n#define SPAN " + SPAN + "\n#define GROUPS " + mesh.groups.length / 10 +
+    "\n#define BLOCKS " + mesh.blocks.length / 6 + "\n#define TREES " + forest.length + "\n" +
     array("unsigned char", "height", heights) +
     array("int", "gems", points.map(cell)) +
     array("short", "ground", mesh.y) +
     array("unsigned", "shades", mesh.color) +
-    array("short", "runs", mesh.runs) +
+    array("short", "blocks", mesh.blocks) +
+    array("short", "groups", mesh.groups) +
     array("short", "trees", trees) +
     "static const unsigned short poses[24][960] __attribute__((aligned(8)))={" +
     poses().map((t) => "{" + t.join(",") + "}").join(",") + "};\n";
@@ -198,7 +208,7 @@ export function makeProject() {
     files: { "n64.h": lle("n64.h") },
     sources: {
       "main.c": defs + readFileSync("src/n64.c", "utf8"),
-      "n64.c": lle("n64.c") + rdp,
+      "n64.c": '__asm__(".set arch=vr4300");\n' + lle("n64.c") + rdp,
     },
     pack: cartridge,
   };

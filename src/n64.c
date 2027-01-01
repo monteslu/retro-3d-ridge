@@ -3,6 +3,9 @@
 // and a Z-buffer, so hills and canopies hide the fox pixel by pixel. An RSP
 // program passes the list to the RDP. The Audio Interface plays River Walk.
 #include "n64.h"
+// The VR4300 interlocks loads, coprocessor moves and FPU compares, so let
+// the assembler leave out the delay-slot nops that MIPS I code would need.
+__asm__(".set arch=vr4300");
 void rdp_begin(void);
 void rdp_cmd(unsigned w0, unsigned w1);
 unsigned *rdp_words(unsigned n);
@@ -85,14 +88,11 @@ static int project(float x, float y, float z, unsigned c, V *v) {
 // One shaded, Z-buffered RDP triangle. The edge and attribute setup
 // follows the RDP's own layout: three edges walked from the top vertex,
 // then RGBA and depth with their x and edge slopes, in s15.16.
-static void tri(const V *a, const V *b, const V *c, int cull) {
-  float cross = (b->x - a->x) * (c->y - a->y) - (b->y - a->y) * (c->x - a->x);
-  if (cull ? cross <= 0.5f : cross > -0.5f && cross < 0.5f)
-    return;
-  // Skip triangles entirely outside the screen before any setup.
-  if ((a->x < 0 && b->x < 0 && c->x < 0) || (a->x > 320 && b->x > 320 && c->x > 320) ||
-      (a->y < 0 && b->y < 0 && c->y < 0) || (a->y > 240 && b->y > 240 && c->y > 240))
-    return;
+static unsigned drawn;
+static inline float fabs_(float v) { return v < 0 ? -v : v; }
+// The general version clamps every value, for slivers whose slopes could
+// leave the s15.16 range.
+static void __attribute__((noinline)) tri_slow(const V *a, const V *b, const V *c) {
   const V *t;
   if (a->y > b->y) { t = a; a = b; b = t; }
   if (b->y > c->y) { t = b; b = c; c = t; }
@@ -162,6 +162,90 @@ static void tri(const V *a, const V *b, const V *c, int cull) {
   w[22] = (ddy[0] << 16) | (ddy[1] & 0xffff);
   w[23] = (ddy[2] << 16) | (ddy[3] & 0xffff);
 }
+// Write one shade channel's s15.16 values as the halfwords the RDP reads:
+// integer parts, then fractions, for the base, x, edge and y slopes.
+static inline void put(unsigned short *h, int o, int base, int dx, int de, int dy) {
+  h[16 + o] = base >> 16;
+  h[24 + o] = base;
+  h[20 + o] = dx >> 16;
+  h[28 + o] = dx;
+  h[32 + o] = de >> 16;
+  h[40 + o] = de;
+  h[36 + o] = dy >> 16;
+  h[44 + o] = dy;
+}
+#define FIX16(v) ftoi((v) * 65536.0f)
+#define CHANNEL(o, va, vb, vc)                                          \
+  do {                                                                  \
+    float m_ = (vb) - (va), h_ = (vc) - (va);                           \
+    float dx_ = ky * m_ - kmy * h_, dy_ = kmx * h_ - kx * m_,           \
+          de_ = dy_ + dx_ * ish;                                        \
+    put(h, o, FIX16((va) + top * de_), FIX16(dx_), FIX16(de_), FIX16(dy_)); \
+  } while (0)
+// One shaded, Z-buffered RDP triangle. The edge and attribute setup
+// follows the RDP's own layout: three edges walked from the top vertex,
+// then RGBA and depth with their x and edge slopes, in s15.16. Each value
+// is stored as soon as it is known, so the 16 single-precision registers
+// of the o32 FPU hold the shared terms without spilling.
+static void tri(const V *a, const V *b, const V *c, int cull) {
+  float cross = (b->x - a->x) * (c->y - a->y) - (b->y - a->y) * (c->x - a->x);
+  if (cull ? cross <= 1.0f : cross > -1.0f && cross < 1.0f)
+    return;
+  // Skip triangles entirely outside the screen before any setup.
+  if ((a->x < 0 && b->x < 0 && c->x < 0) || (a->x > 320 && b->x > 320 && c->x > 320) ||
+      (a->y < 0 && b->y < 0 && c->y < 0) || (a->y > 240 && b->y > 240 && c->y > 240))
+    return;
+  const V *t;
+  if (a->y > b->y) { t = a; a = b; b = t; }
+  if (b->y > c->y) { t = b; b = c; c = t; }
+  if (a->y > b->y) { t = a; a = b; b = t; }
+  int q1 = floor_int(a->y * 4), q2 = floor_int(b->y * 4), q3 = floor_int(c->y * 4);
+  if (q1 == q3)
+    return;
+  float y1 = q1 * 0.25f, hy = q3 * 0.25f - y1, my = q2 * 0.25f - y1;
+  float hx = c->x - a->x, mx = b->x - a->x;
+  float nz = hx * my - hy * mx;
+  if (nz > -0.5f && nz < 0.5f)
+    return;
+  float attr = -1.0f / nz, ky = hy * attr, kmy = my * attr, kx = hx * attr,
+        kmx = mx * attr, ish = hx / hy;
+  // Slopes of an attribute with spread d stay below d times this bound.
+  float sx = fabs_(ky) + fabs_(kmy), sy = fabs_(kx) + fabs_(kmx), se = sy + sx * fabs_(ish);
+  float zs = fabs_(b->z - a->z) + fabs_(c->z - a->z);
+  if (se < sx) se = sx;
+  if (se * 512.0f > 30000.0f || se * zs > 30000.0f || a->z + se * zs > 32700.0f) {
+    tri_slow(a, b, c);
+    return;
+  }
+  unsigned *w = rdp_words(28);
+  if (!w)
+    return;
+  drawn++;
+  float ly = hy - my, ism = my != 0 ? mx / my : 0, isl = ly != 0 ? (c->x - b->x) / ly : 0;
+  float top = (float)floor_int(y1) - y1;
+  w[0] = (0xCDu << 24) | ((nz < 0) << 23) | (q3 & 0x3fff);
+  w[1] = ((q2 & 0x3fff) << 16) | (q1 & 0x3fff);
+  w[2] = FIX16(b->x);
+  w[3] = s1616(isl);
+  w[4] = FIX16(a->x + top * ish);
+  w[5] = s1616(ish);
+  w[6] = FIX16(a->x + top * ism);
+  w[7] = s1616(ism);
+  unsigned short *h = (unsigned short *)w;
+  CHANNEL(0, a->r, b->r, c->r);
+  CHANNEL(1, a->g, b->g, c->g);
+  CHANNEL(2, a->b, b->b, c->b);
+  if (a->a == 255.0f && b->a == 255.0f && c->a == 255.0f)
+    put(h, 3, 255 << 16, 0, 0, 0);
+  else
+    CHANNEL(3, a->a, b->a, c->a);
+  float mz = b->z - a->z, hz_ = c->z - a->z;
+  float dxz = ky * mz - kmy * hz_, dyz = kmx * hz_ - kx * mz, dez = dyz + dxz * ish;
+  w[24] = FIX16(a->z + top * dez);
+  w[25] = FIX16(dxz);
+  w[26] = FIX16(dez);
+  w[27] = FIX16(dyz);
+}
 static float floor_at(float x, float z) {
   float u = x + SPAN, w = SPAN - z;
   int i = floor_int(u), j = floor_int(w);
@@ -221,7 +305,7 @@ static int hidden(const short *r) {
 #define TREE_TRIS 24
 static float tree_xyz[TREES][TREE_VERTS][3];
 static unsigned tree_rgb[TREES][TREE_VERTS];
-static unsigned char tree_tri[TREE_TRIS][3];
+static unsigned char tree_tri[TREE_TRIS][3], tree_far[12][3];
 static unsigned lit(unsigned c, float nx, float ny, float nz) {
   float l = nx * -0.55f + ny * 0.75f + nz * 0.37f, k = 0.5f + 0.6f * (l > 0 ? l : 0);
   float r = (c >> 24) * k, g = ((c >> 16) & 255) * k, b = ((c >> 8) & 255) * k;
@@ -273,6 +357,14 @@ static void trees_build(void) {
       tree_tri[i][2] = k;
     }
   }
+  // The distant canopy keeps the lower faces and joins the wide ring
+  // straight to the top, with the upper ring's winding.
+  for (int i = 0; i < 6; i++)
+    for (int j = 0; j < 3; j++) {
+      unsigned char up = tree_tri[4 * i + 3][j];
+      tree_far[i][j] = tree_tri[4 * i][j];
+      tree_far[6 + i][j] = up >= 7 && up < 13 ? up - 6 : up;
+    }
 }
 // Ground vertices are projected once per frame, when a visible run uses them.
 static V grid_v[GRID * GRID];
@@ -292,19 +384,82 @@ static void cell(V *a, V *b, V *c, V *d) {
   if (a && c && d)
     tri(a, c, d, 1);
 }
-static void sound(void);
-static void valley(void) {
-  frame_id++;
-  for (int n = 0; n < RUNS; n++) {
-    const short *r = runs + 7 * n;
-    if (hidden(r))
-      continue;
-    for (int q = 0; q < r[2]; q++) {
-      int k = r[0] * GRID + r[1] + q;
-      cell(grid(k), grid(k + 1), grid(k + GRID + 1), grid(k + GRID));
-    }
+// Ground near the fox uses every grid vertex. Blocks of 2 x 2 cells
+// farther away draw one quad on their corners, and groups of 2 x 2 blocks
+// farther still draw one quad on theirs. Where two levels meet, the finer
+// block drops a midpoint or the coarser group adds one, so no crack opens.
+#define DETAIL 6.0f
+#define FAR 13.0f
+static float fox_x, fox_z;
+static int beyond(float x, float z, float r) {
+  return (x - fox_x) * (x - fox_x) + (z - fox_z) * (z - fox_z) >= r * r;
+}
+// 0 for a fine block, 1 for a coarse block, 2 inside a far group or outside.
+static int level(int row, int col) {
+  if (row < 0 || col < 0 || row + 2 >= GRID || col + 2 >= GRID)
+    return 2;
+  if (beyond((float)((col & ~3) + 2 - SPAN), (float)(SPAN - (row & ~3) - 2), FAR))
+    return 2;
+  return beyond((float)(col + 1 - SPAN), (float)(SPAN - row - 1), DETAIL);
+}
+// Fan around a centre vertex. The ring lists corners and midpoints in
+// steps of `step` cells; bit i of `skip` leaves ring point i out.
+static void fan(int k, int step, int skip) {
+  static const signed char ring[8][2] = {{0, 0}, {1, 0}, {2, 0}, {2, 1},
+                                         {2, 2}, {1, 2}, {0, 2}, {0, 1}};
+  V *mid = grid(k + step * (GRID + 1)), *edge[9];
+  if (!mid)
+    return;
+  int m = 0;
+  for (int i = 0; i < 8; i++)
+    if (!(skip & (1 << i)))
+      edge[m++] = grid(k + step * (ring[i][1] * GRID + ring[i][0]));
+  edge[m] = edge[0];
+  for (int i = 0; i < m; i++)
+    if (edge[i] && edge[i + 1])
+      tri(mid, edge[i], edge[i + 1], 1);
+}
+static void block(int n) {
+  const short *r = blocks + 6 * n;
+  float cx = r[2] / 16.0f, cz = r[4] / 16.0f;
+  if (outside(cx, r[3] / 16.0f, cz, r[5] / 16.0f * 1.2f))
+    return;
+  int row = r[0], col = r[1], k = row * GRID + col;
+  if (beyond(cx, cz, DETAIL)) {
+    cell(grid(k), grid(k + 2), grid(k + 2 * GRID + 2), grid(k + 2 * GRID));
+    return;
   }
-  sound();
+  // Midpoints 1, 3, 5 and 7 lie on the sides shared with the block above
+  // (z + 2), to the right (x + 2), below and to the left.
+  fan(k, 1, (level(row - 2, col) > 0) << 1 | (level(row, col + 2) > 0) << 3 |
+                (level(row + 2, col) > 0) << 5 | (level(row, col - 2) > 0) << 7);
+}
+static void valley(float px, float pz) {
+  fox_x = px;
+  fox_z = pz;
+  frame_id++;
+  for (int n = 0; n < GROUPS; n++) {
+    const short *g = groups + 10 * n;
+    float cx = g[2] / 16.0f, cz = g[4] / 16.0f;
+    if (outside(cx, g[3] / 16.0f, cz, g[5] / 16.0f * 1.2f))
+      continue;
+    int row = g[0], col = g[1];
+    if (!beyond(cx, cz, FAR)) {
+      for (int i = 6; i < 10; i++)
+        if (g[i] >= 0)
+          block(g[i]);
+      continue;
+    }
+    int skip = (level(row - 2, col) == 2 && level(row - 2, col + 2) == 2) << 1 |
+               (level(row, col + 4) == 2 && level(row + 2, col + 4) == 2) << 3 |
+               (level(row + 4, col) == 2 && level(row + 4, col + 2) == 2) << 5 |
+               (level(row, col - 2) == 2 && level(row + 2, col - 2) == 2) << 7;
+    int k = row * GRID + col;
+    if (skip == 0xaa)
+      cell(grid(k), grid(k + 4), grid(k + 4 * GRID + 4), grid(k + 4 * GRID));
+    else
+      fan(k, 2, skip);
+  }
   for (int t = 0; t < TREES; t++) {
     V v[TREE_VERTS], foot[4];
     int ok[TREE_VERTS];
@@ -320,14 +475,20 @@ static void valley(void) {
       tri(foot + 3, foot + 2, foot + 1, 0);
       tri(foot + 3, foot + 1, foot, 0);
     }
+    // Distant trees leave out the upper ring: a point below, the wide ring
+    // and the top, half the triangles.
+    int simple = beyond(x, z, 11.0f);
     for (int i = 0; i < TREE_VERTS; i++)
-      ok[i] = project(tree_xyz[t][i][0], tree_xyz[t][i][1], tree_xyz[t][i][2],
-                      tree_rgb[t][i], v + i);
-    for (int i = 0; i < TREE_TRIS; i++) {
-      const unsigned char *k = tree_tri[i];
+      ok[i] = simple && i >= 7 && i < 13
+                  ? 0
+                  : project(tree_xyz[t][i][0], tree_xyz[t][i][1], tree_xyz[t][i][2],
+                            tree_rgb[t][i], v + i);
+    for (int i = 0; i < (simple ? 12 : TREE_TRIS); i++) {
+      const unsigned char *k = simple ? tree_far[i] : tree_tri[i];
       if (ok[k[0]] && ok[k[1]] && ok[k[2]])
         tri(v + k[0], v + k[1], v + k[2], 1);
     }
+
   }
 }
 // An amber octahedron with a fixed shade per facet.
@@ -451,7 +612,7 @@ static void scene(int yaw, int pos, int from, int walk, int face, int lift,
     n64_rect(0, y0, 320, y1 - y0, RGB(150 - 110 * i / 7, 205 - 90 * i / 7, 226 - 50 * i / 7));
   }
   shade_mode(0x0F0A4230u);  // Z compare and update, colour passes through
-  valley();
+  valley(x, z);
   for (int i = 1; i <= 7; i++) {
     float gx, gz;
     if (score & (1 << (i - 1)))
@@ -553,22 +714,21 @@ static void cue(int pickup, int hop) {
   if (pickup == 12 || pickup == 9 || pickup == 6 || hop)
     note(hop ? -9 : pickup == 12 ? -8 : pickup == 9 ? -10 : -12);
 }
-// Keep two 68 ms buffers queued, so a slow frame never starves the AI.
-static void sound(void) {
-  static short buffers[2][2176] __attribute__((aligned(16)));
+// The Audio Interface raises an interrupt as each 25 ms buffer starts, and
+// the handler queues the next one, so drawing never decides when the music
+// is fed. Four buffers rotate through the AI's two-entry queue.
+#define MI_INTR_BITS (*(volatile unsigned *)0xA4300008u)
+#define MI_MASK (*(volatile unsigned *)0xA430000Cu)
+#define CHUNK 400
+static void fill(void) {
+  static short buffers[4][CHUNK * 2] __attribute__((aligned(16)));
   static const unsigned char wave[32] = {14, 15, 15, 14, 13, 11, 9, 8, 9, 10, 11,
                                          12, 12, 13, 14, 15, 1, 2, 1, 2, 3, 4,
                                          5, 6, 7, 6, 5, 4, 3, 2, 1, 1};
-  static unsigned slot, ready;
-  if (!ready) {
-    AI[4] = 3042;
-    AI[5] = 15;
-    AI[2] = 1;
-    ready = 1;
-  }
-  for (int fill = 0; fill < 2 && !(AI[3] & 0x80000000u); fill++) {
+  static unsigned slot;
+  while (!(AI[3] & 0x80000000u)) {
     volatile short *out = (volatile short *)((unsigned)buffers[slot] | 0xA0000000u);
-    for (int i = 0; i < 1088; i++) {
+    for (int i = 0; i < CHUNK; i++) {
       if (clock++ % 3200 == 0)
         note(beat++ & 63);
       int a = voice(&lead, 1, 0), b = voice(&answer, 2, 0),
@@ -585,8 +745,83 @@ static void sound(void) {
     }
     AI[0] = ((unsigned)buffers[slot]) & 0x1FFFFFFFu;
     AI[1] = sizeof buffers[slot];
-    slot ^= 1;
+    slot = (slot + 1) & 3;
   }
+}
+// Called from the exception vector for every RCP interrupt: queue audio,
+// count vertical blanks and show a finished frame every second blank.
+extern volatile unsigned flip_to, vblanks, flipped_at;
+#define VI_ORIGIN (*(volatile unsigned *)0xA4400004u)
+#define VI_CURRENT (*(volatile unsigned *)0xA4400010u)
+void rcp_irq(void) {
+  unsigned pending = MI_INTR_BITS;
+  if (pending & 4u) {
+    AI[3] = 0;
+    fill();
+  }
+  if (pending & 8u) {
+    VI_CURRENT = 0;
+    vblanks++;
+    if (flip_to && vblanks - flipped_at >= 2) {
+      VI_ORIGIN = flip_to;
+      flipped_at = vblanks;
+      flip_to = 0;
+    }
+  }
+}
+// Save the registers C may change, call the handler and return. Any other
+// exception stops here, which is easier to see than a corrupted frame.
+__asm__(".text\n"
+        ".globl irq_entry\n"
+        ".set push\n.set noreorder\n.set noat\n.set mips3\n"
+        "irq_entry:\n"
+        "  addiu $sp, $sp, -112\n"
+        "  sw $1, 16($sp)\n  sw $2, 20($sp)\n  sw $3, 24($sp)\n  sw $4, 28($sp)\n"
+        "  sw $5, 32($sp)\n  sw $6, 36($sp)\n  sw $7, 40($sp)\n  sw $8, 44($sp)\n"
+        "  sw $9, 48($sp)\n  sw $10, 52($sp)\n  sw $11, 56($sp)\n  sw $12, 60($sp)\n"
+        "  sw $13, 64($sp)\n  sw $14, 68($sp)\n  sw $15, 72($sp)\n  sw $24, 76($sp)\n"
+        "  sw $25, 80($sp)\n  sw $31, 84($sp)\n"
+        "  mfhi $26\n  sw $26, 88($sp)\n  mflo $26\n  sw $26, 92($sp)\n"
+        "  mfc0 $26, $13\n  andi $26, $26, 0x7c\n"
+        "1: bnez $26, 1b\n  nop\n"
+        "  jal rcp_irq\n  nop\n"
+        "  lw $26, 88($sp)\n  mthi $26\n  lw $26, 92($sp)\n  mtlo $26\n"
+        "  lw $1, 16($sp)\n  lw $2, 20($sp)\n  lw $3, 24($sp)\n  lw $4, 28($sp)\n"
+        "  lw $5, 32($sp)\n  lw $6, 36($sp)\n  lw $7, 40($sp)\n  lw $8, 44($sp)\n"
+        "  lw $9, 48($sp)\n  lw $10, 52($sp)\n  lw $11, 56($sp)\n  lw $12, 60($sp)\n"
+        "  lw $13, 64($sp)\n  lw $14, 68($sp)\n  lw $15, 72($sp)\n  lw $24, 76($sp)\n"
+        "  lw $25, 80($sp)\n  lw $31, 84($sp)\n"
+        "  addiu $sp, $sp, 112\n"
+        "  eret\n  nop\n"
+        ".set pop\n");
+void irq_entry(void);
+static void irq(int on) {
+  unsigned s;
+  __asm__ volatile("mfc0 %0, $12" : "=r"(s));
+  s = on ? s | 1u : s & ~1u;
+  __asm__ volatile("mtc0 %0, $12\n\tnop\n\tnop" : : "r"(s));
+}
+// Point the general exception vector at irq_entry and take only AI and
+// VI interrupts. The vector is written uncached, then dropped from the caches.
+static void audio_start(void) {
+  unsigned e = (unsigned)irq_entry, v = 0x80000180u;
+  __asm__ volatile(".set push\n\t.set mips3\n\tcache 0x15, 0(%0)\n\t.set pop" : : "r"(v));
+  volatile unsigned *w = (volatile unsigned *)0xA0000180u;
+  w[0] = 0x3C1A0000u | (e >> 16);     // lui k0, hi
+  w[1] = 0x375A0000u | (e & 0xffff);  // ori k0, k0, lo
+  w[2] = 0x03400008u;                 // jr k0
+  w[3] = 0;
+  __asm__ volatile(".set push\n\t.set mips3\n\tcache 0x10, 0(%0)\n\t.set pop" : : "r"(v));
+  AI[4] = 3042;
+  AI[5] = 15;
+  AI[2] = 1;
+  AI[3] = 0;
+  MI_MASK = 0x05A5;  // AI and VI on; SP, SI, PI and DP off
+  fill();
+  unsigned s;
+  __asm__ volatile("mfc0 %0, $12" : "=r"(s));
+  s = (s & ~0x0440FF06u) | 0x20000401u;  // no BEV, EXL, ERL or FR; IM2 and IE
+  __asm__ volatile("mtc0 %0, $12\n\tnop\n\tnop" : : "r"(s));
 }
 // Enable the FPU with o32 register pairs, round toward zero and flush
 // denormals, so float setup never raises an exception the bare boot
@@ -608,19 +843,18 @@ int main(void) {
   fpu();
   n64_init();
   trees_build();
+  audio_start();
   int yaw = 0, pos = START, from = START, walk = 0, face = 0, score = 0, hop = 0,
       t = 0, fx = 0;
   const int delta[] = {32, 33, 1, -31, -32, -33, -1, 31};
   // Game logic runs in 30 Hz ticks measured by the CP0 counter (half the
   // 93.75 MHz clock), so play keeps its speed when drawing takes longer.
-  unsigned last = count(), owed = 0;
+  unsigned last = count(), owed = 0, frames = 0;
   for (;;) {
     unsigned now = count(), k = n64_pad();
     owed += now - last;
     last = now;
     int ticks = owed / 1562500u;
-    if (ticks < 1)
-      ticks = 1;
     if (ticks > 4)
       ticks = 4;
     owed = owed > ticks * 1562500u ? owed - ticks * 1562500u : 0;
@@ -663,9 +897,13 @@ int main(void) {
           score |= 1 << i;
           fx = 12;
         }
+      irq(0);
       cue(fx, jumping);
+      irq(1);
     }
-    sound();
+    irq(0);
+    fill();
+    irq(1);
     scene(yaw, pos, from, walk, face, hop * (16 - hop) >> 2, score, t);
     rdp_present();
     STATE(0) = yaw;
@@ -675,5 +913,10 @@ int main(void) {
     STATE(4) = hop;
     STATE(5) = height[pos];
     STATE(7) = t;
+    // Frames drawn and triangles in the last one, for frame rate tests.
+    STATE(8) = ++frames;
+    STATE(10) = drawn;
+    STATE(11) = drawn >> 8;
+    drawn = 0;
   }
 }

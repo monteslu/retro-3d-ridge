@@ -230,6 +230,6 @@
     "fullTurnSeconds": 4.266666666666667,
     "controls": "D-pad walks, A jumps, B or R turns, L, Z or Left + B reverses, Start resets.",
     "format": "z64",
-    "sha256": "abc4bb6410f5e268a9b76c4a3275aeb21a844438e7c3b90d9381d8af3d986ad7"
+    "sha256": "c0afef21ddebe6ce3e3a2887e72d0b085ebd4d0516252267048d3bee695c44fd"
   }
 }
