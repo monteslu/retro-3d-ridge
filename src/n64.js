@@ -2,116 +2,71 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { heights, points, cell, fox } from "./world.js";
-import { terrain, forest, surface } from "./orchard.js";
+import { view, heights, points, cell } from "./world.js";
+import { colors, gradient, actors } from "./gba.js";
 
-// The N64 draws the valley as a real mesh. The generator samples the shared
-// height field on the walking grid, so every cell centre is a vertex, and
-// bakes the orchard's lighting, tree shadows and river ripples into the
-// vertex colours. The game projects it and sends RDP triangles each frame.
-const GRID = 45, SPAN = 22, STEP = 1, RIM = 22.6;
-// Heights are flatter than the horizontal scale in the shared projection.
-export const LIFT = 0.72;
-const unit = (v) => Math.round(v * 256);
-const rgb = ([r, g, b]) =>
-  "0x" + [r, g, b, 255].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
-function ramp(stops, t) {
-  t = Math.max(0, Math.min(1, t)) * (stops.length - 1);
-  const n = Math.min(stops.length - 2, Math.floor(t));
-  return stops[n].map((c, k) => c + (stops[n + 1][k] - c) * (t - n));
-}
-const land = [[16, 43, 49], [18, 78, 65], [27, 112, 76], [57, 147, 79], [110, 183, 74], [175, 217, 87], [239, 244, 145]];
-const water = [[13, 55, 115], [23, 100, 164], [32, 158, 202], [64, 202, 222], [174, 242, 247]];
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-// Average the light samples around a vertex. Grass and water keep separate
-// means so a shoreline vertex blends two colours instead of averaging light.
-function shade(x, z) {
-  const { size, scale, middle, height, light, reflections } = surface;
-  const ci = middle + x * scale, cj = middle + z * scale, r = 6;
-  let grass = 0, wet = 0, lit = 0, ripple = 0;
-  for (let j = Math.round(cj) - r; j <= Math.round(cj) + r; j++)
-    for (let i = Math.round(ci) - r; i <= Math.round(ci) + r; i++) {
-      if (i < 0 || j < 0 || i >= size || j >= size) { wet++; ripple += 1.2; continue; }
-      const k = j * size + i;
-      if (height[k]) { grass++; lit += light[k]; }
-      else { wet++; ripple += reflections[k]; }
+// The N64 bakes its views like the other cartridges. Each angle is the
+// GBA's 512 x 344 gradient picture, stored whole as an 8-bit colour-indexed
+// texture after the boot payload, with the same projection and depth masks
+// for the fox. The cartridge streams the current angle into RDRAM by PI DMA,
+// and the RDP copies the visible window to the screen.
+export const VIEWS = 128, WIDTH = 512, HEIGHT = 344, ZOOM = 1.34;
+const SPOTS = WIDTH * HEIGHT, SLOT = SPOTS + 1024 * 48, POSES = 0x101000, PLACES = 0x161000, FIRST = 0x1e1000;
+// One angle: the picture, then 1024 big-endian mask records of twelve
+// words, one bit for every two rows of the fox hidden by scenery. Screen
+// places for every angle go in a separate table the console keeps in RDRAM,
+// so it can start loading the rows around the fox before an angle arrives.
+function angle(a, places) {
+  const samples = {}, { project } = view(a, VIEWS, true, null, samples, ZOOM);
+  const out = Buffer.alloc(SLOT);
+  for (let y = 0; y < HEIGHT; y++)
+    for (let x = 0; x < WIDTH; x++) out[y * WIDTH + x] = gradient(samples.light, x, y);
+  project.forEach((s, i) => {
+    if (!s) return;
+    const x = Math.round((s.x * 2) / 3), y = Math.round((s.y * 43) / 64);
+    places.writeUInt32BE(x | (y << 10) | (s.size << 20), 4 * (a * 1024 + i));
+    const off = SPOTS + 48 * i;
+    const t = (a * 2 * Math.PI) / VIEWS;
+    const z = Math.sin(t) * ((i % 32) - 16) + Math.cos(t) * ((i >> 5) - 16) + (samples.depthScale * heights[i]) / 12;
+    for (let col = 0; col < 12; col++) {
+      let mask = 0;
+      for (let h = 0; h < 32; h++) {
+        const rise = h * 3 + 1;
+        const at = (s.y - rise) * 3072 + 2 * s.x + col * 6 - 33;
+        const limit = z + 0.77 + rise * samples.clipSlope;
+        let hits = 0;
+        for (let dy = -3072; dy <= 3072; dy += 3072)
+          for (let dx = -2; dx <= 2; dx += 2) if (samples.depth[at + dx + dy] > limit) hits++;
+        if (hits >= 5) mask |= 1 << h;
+      }
+      out.writeUInt32BE(mask >>> 0, off + col * 4);
     }
-  const green = ramp(land, grass ? (lit / grass) * 13 / 63 : 0.4);
-  const blue = ramp(water, wet ? (16 * ripple / wet - 1) / 39 : 0.5);
-  const t = wet / (grass + wet);
-  return terrain(x, z) > 0 ? mix(green, blue, t * t) : mix(blue, green, (1 - t) * 0.5);
-}
-function ground() {
-  const y = [], color = [];
-  for (let j = 0; j < GRID; j++)
-    for (let i = 0; i < GRID; i++) {
-      // Grid rows run along the N64's +z, which is the orchard's -z.
-      const x = -SPAN + i * STEP, z = SPAN - j * STEP;
-      y.push(unit(terrain(x, -z) * LIFT));
-      color.push(rgb(shade(x, -z)));
-    }
-  // Blocks of 2 x 2 cells for distant ground: one quad on the corner
-  // vertices, with the same row, column and bounding sphere layout.
-  const blocks = [];
-  const inside = (c, r) => c + 1 < GRID && r + 1 < GRID && Math.hypot(-SPAN + (c + 0.5) * STEP, SPAN - (r + 0.5) * STEP) < RIM;
-  for (let j = 0; j + 2 < GRID; j += 2)
-    for (let i = 0; i + 2 < GRID; i += 2) {
-      if (!(inside(i, j) || inside(i + 1, j) || inside(i, j + 1) || inside(i + 1, j + 1))) continue;
-      let top = -1e9, low = 1e9;
-      for (let r = j; r <= j + 2; r++)
-        for (let c = i; c <= i + 2; c++) { top = Math.max(top, y[r * GRID + c]); low = Math.min(low, y[r * GRID + c]); }
-      const half = Math.hypot(STEP, STEP, (top - low) / 512);
-      blocks.push(j, i, unit(-SPAN + (i + 1) * STEP) >> 4, (top + low) >> 5, unit(SPAN - (j + 1) * STEP) >> 4, Math.ceil(unit(half) / 16));
-    }
-  // Groups of 2 x 2 blocks for the farthest ground, with their bounding
-  // sphere and the indices of their blocks (-1 where a block is missing).
-  const index = new Map();
-  for (let n = 0; n < blocks.length / 6; n++) index.set(blocks[6 * n] * 64 + blocks[6 * n + 1], n);
-  const groups = [];
-  for (let j = 0; j + 2 < GRID; j += 4)
-    for (let i = 0; i + 2 < GRID; i += 4) {
-      const kids = [[j, i], [j, i + 2], [j + 2, i], [j + 2, i + 2]].map(([r, c]) => index.get(r * 64 + c) ?? -1);
-      if (kids.every((k) => k < 0)) continue;
-      let top = -1e9, low = 1e9;
-      for (let r = j; r <= Math.min(j + 4, GRID - 1); r++)
-        for (let c = i; c <= Math.min(i + 4, GRID - 1); c++) { top = Math.max(top, y[r * GRID + c]); low = Math.min(low, y[r * GRID + c]); }
-      const half = Math.hypot(2 * STEP, 2 * STEP, (top - low) / 512);
-      groups.push(j, i, unit(-SPAN + (i + 2) * STEP) >> 4, (top + low) >> 5, unit(SPAN - (j + 2) * STEP) >> 4, Math.ceil(unit(half) / 16), ...kids);
-    }
-  return { y, color, blocks, groups };
-}
-// Fox poses from the shared model as 24 x 40 RGBA 5551 textures. The game
-// draws them as texture rectangles, so the fox always faces the camera.
-const foxColors = [0x211832, 0x70313d, 0xc23e22, 0xec5518, 0xf98021, 0xffb241, 0xffdf9b, 0xfaf6e6];
-function texel(c, alpha) {
-  const r = c >> 16, g = (c >> 8) & 255, b = c & 255;
-  return ((r >> 3) << 11) | ((g >> 3) << 6) | ((b >> 3) << 1) | alpha;
-}
-function poses() {
-  const out = [];
-  for (let a = 0; a < 3; a++)
-    for (let d = 0; d < 8; d++) {
-      const pose = fox(15, a, d);
-      out.push(Array.from(pose, (v, i) => {
-        if (!v) return 0;
-        const x = i % 24, y = (i / 24) | 0;
-        const ink =
-          v === 1 ? 0
-          : v === 3 ? (pose[i + 24] === 1 ? 6 : 7)
-          : pose[i + 24] === 1 ? 2
-          : pose[i - 24] === 1 ? 4
-          : x < 10 && y < 18 ? 4 : 3;
-        return texel(foxColors[ink], 1);
-      }));
-    }
+  });
   return out;
+}
+// Poses for 16 sprite sizes, 3 actions and 8 directions, as palette indices.
+function data() {
+  const poses = actors(), places = Buffer.alloc(FIRST - PLACES);
+  if (poses.length > PLACES - POSES || VIEWS * 4096 > places.length) throw Error("N64 tables overflow");
+  const out = Buffer.alloc(FIRST - POSES + VIEWS * SLOT);
+  poses.copy(out, 0);
+  for (let a = 0; a < VIEWS; a++) angle(a, places).copy(out, FIRST - POSES + a * SLOT);
+  places.copy(out, PLACES - POSES);
+  return out;
+}
+// The GBA's BGR555 palette as RGBA 5551 for the RDP's lookup table.
+function tlut() {
+  return Array.from({ length: 256 }, (_, i) => {
+    const v = colors.readUInt16LE(2 * i);
+    return ((v & 31) << 11) | (((v >> 5) & 31) << 6) | (((v >> 10) & 31) << 1) | 1;
+  });
 }
 const array = (type, name, values) => "static const " + type + " " + name + "[]={" + values.join(",") + "};\n";
 // Start from romdev's console helper, which boots on flash carts: VI setup,
 // controller reads and an RSP program that passes a list to the RDP. Add
 // calls to fill that list from cached memory and present at vertical blank.
 const rdp = `
-#define DL_WORDS ((0x00380000u - DL_ADDR) / 4 - 16)
+#define DL_WORDS ((0x002C0000u - DL_ADDR) / 4 - 16)
 void rdp_begin(void)
 {
     dl = (volatile unsigned int *)(0x80000000u | DL_ADDR);
@@ -151,16 +106,22 @@ void rdp_run(void)
     SP_PC = 0;
     SP(SP_STATUS) = 0x00105;
 }
-/* Wait for the RDP, then hand the frame to the vertical blank interrupt,
-   which shows it once two blanks have passed since the last frame, so the
-   picture changes at a steady 30 Hz without tearing. Drawing waits until
-   the swap, because the other buffer is still on screen until then. */
-volatile unsigned int flip_to, vblanks, flipped_at;
-void rdp_present(void)
+/* Wait until the RDP has finished the list. */
+void rdp_wait(void)
 {
     int i;
     for (i = 0; i < 8000000 && !(SP(SP_STATUS) & 1u); i++) { }
     for (i = 0; i < 8000000 && (DP(3) & 0x160u); i++) { }
+}
+/* Hand the frame to the vertical blank interrupt, which shows it once
+   flip_every blanks have passed since the last frame, so the picture
+   changes without tearing. Drawing waits until the swap, because the other
+   buffer is still on screen until then. */
+volatile unsigned int flip_to, vblanks, flipped_at, flip_every = 1;
+void rdp_present(void)
+{
+    int i;
+    rdp_wait();
     flip_to = back_buffer;
     for (i = 0; i < 8000000 && flip_to; i++) { }
     if (flip_to) {   /* no interrupt came: swap anyway */
@@ -185,23 +146,16 @@ function cartridge(rom) {
     throw Error("Unexpected N64 boot block");
   boot.write("RIDGE".padEnd(20), 0x20, 20, "ascii");
   boot.write("NRGE", 0x3b, 4, "ascii");
-  return Buffer.concat([boot, rom.subarray(0x1000)]);
+  return Buffer.concat([boot, rom.subarray(0x1000), data()]);
 }
 export function makeProject() {
-  const mesh = ground();
-  const trees = forest.flatMap(([x, z, r, h]) => [unit(x), unit(-z), unit(r), unit(h * LIFT)]);
   const defs =
-    "#define GRID " + GRID + "\n#define SPAN " + SPAN + "\n#define GROUPS " + mesh.groups.length / 10 +
-    "\n#define BLOCKS " + mesh.blocks.length / 6 + "\n#define TREES " + forest.length + "\n" +
+    "#define VIEWS " + VIEWS + "\n#define WIDTH " + WIDTH + "\n#define HEIGHT " + HEIGHT +
+    "\n#define SLOT " + SLOT + "\n#define SPOTS " + SPOTS + "\n#define POSES " + POSES +
+    "\n#define PLACES " + PLACES + "\n#define FIRST " + FIRST + "\n" +
     array("unsigned char", "height", heights) +
     array("int", "gems", points.map(cell)) +
-    array("short", "ground", mesh.y) +
-    array("unsigned", "shades", mesh.color) +
-    array("short", "blocks", mesh.blocks) +
-    array("short", "groups", mesh.groups) +
-    array("short", "trees", trees) +
-    "static const unsigned short poses[24][960] __attribute__((aligned(8)))={" +
-    poses().map((t) => "{" + t.join(",") + "}").join(",") + "};\n";
+    "static const unsigned short tlut[256] __attribute__((aligned(8)))={" + tlut().join(",") + "};\n";
   return {
     language: "c",
     ext: "z64",
