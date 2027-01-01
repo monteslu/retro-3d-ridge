@@ -2,6 +2,8 @@
 // V9938 feature cannot silently slip into a test of the TMS9918 build.
 export function target(id) {
   if (id === "gametank") return { platform: id, boot: 200 };
+  // The N64 build uses romdev's console helper, not its HLE renderer.
+  if (id === "n64") return { platform: id, boot: 150, build: { options: ["-DROMDEV_N64_LLE"] } };
   if (id === "msx" || id === "msx2") {
     const model = id === "msx" ? "MSX" : "MSX2";
     return {
@@ -22,6 +24,7 @@ export const scoreOffset = {
   sms: 257,
   gg: 257,
   gba: 0x3f001,
+  n64: 0x380001,
   nes: 4,
   snes: 12,
   gbc: 19,

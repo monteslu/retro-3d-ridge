@@ -220,5 +220,16 @@
     "sha256": "ec035b5064be25c3e36235cc3c14057609f6a2996726344b75ac5a80b5bc7b4a",
     "controls": "Stick walks, lower trigger jumps, upper trigger turns, Left + upper reverses, both restart.",
     "format": "a52"
+  },
+  "n64": {
+    "fps": 60,
+    "stepFrames": 8,
+    "stepSeconds": 0.13333333333333333,
+    "views": 128,
+    "framesPerView": 2,
+    "fullTurnSeconds": 4.266666666666667,
+    "controls": "D-pad walks, A jumps, B or R turns, L, Z or Left + B reverses, Start resets.",
+    "format": "z64",
+    "sha256": "abc4bb6410f5e268a9b76c4a3275aeb21a844438e7c3b90d9381d8af3d986ad7"
   }
 }

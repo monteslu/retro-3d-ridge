@@ -82,6 +82,8 @@ for (let j = 0; j < S; j++)
           0.21 * sin(21 * z + cos(x * 4) + x * 0.77)
         : clamp(light, 0.08, 4.92);
   }
+// The N64 port shades its own 3D mesh from the same sampled surface.
+export const surface = { size: S, scale: F, middle: M, height: H, light: L, reflections };
 export const points = [
   [2, -1],
   [9, 1],
