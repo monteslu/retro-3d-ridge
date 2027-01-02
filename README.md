@@ -275,7 +275,7 @@ The [GameTank code](src/gametank.s) uses the stock blitter and a shared dictiona
 
 ### Game Boy Advance
 
-Move with the D-pad, jump with A, rotate with B or R, reverse with Left + B or L, and restart with Start. The [generator](src/gba.js) shares a library of 4 × 4 gradients across each group of four angles. An [ARM routine](src/gba-strip.s) in internal RAM expands four rows at a time into the hidden Mode 4 page. [The game](src/gba.c) flips pages every other frame. Twelve vertical depth masks let the fox pass behind the canopy as the camera turns.
+Move with the D-pad, jump with A, rotate with B or R, reverse with Left + B or L, and restart with Start. The [generator](src/gba.js) shares a library of 4 × 4 gradients across each group of four angles. An [ARM routine](src/gba-strip.s) in internal RAM expands four rows at a time into the hidden Mode 4 page. [The game](src/gba.c) flips pages every other frame. Twelve vertical depth masks let the fox pass behind the canopy as the camera turns. The camera keeps its low height all the way round without a lens, so trees stay round.
 
 ## Check a build
 

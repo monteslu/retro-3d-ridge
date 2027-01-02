@@ -152,7 +152,7 @@
     "fullTurnSeconds": 4.286132812500419,
     "controls": "D-pad walks, A jumps, B or R turns, Left+B or L reverses, Start resets.",
     "format": "gba",
-    "sha256": "50d322b3b56f0203e164e086cfe5accd9de42b8b5ade7d0dd178473286e9242c"
+    "sha256": "37555b676e2d32079119c625c89067a7b9290c0ea1c955a74c8adc7877803e9f"
   },
   "mac": {
     "fps": 60,
