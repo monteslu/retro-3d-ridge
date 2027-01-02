@@ -292,6 +292,11 @@ ENDC
  ld hl,$c012
  bit 1,b
  jr z,.back
+ ; B turns. Select, or Left held with B, turns the other way.
+ ld a,$20
+ call Pad
+ bit 1,a
+ jr nz,.back
  inc [hl]
  jr .mask
 .back

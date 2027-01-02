@@ -177,7 +177,7 @@ See [the shared 6502 logic](src/c64-pce.s) for C64 and PC Engine.
 
 ### Original Game Boy
 
-D-pad moves, A jumps, B turns, Select reverses and Start resets. MBC5 selects the view bank. The SM83 keeps 128 shared four-shade patterns and streams 112 angle-specific patterns to the inactive addressing window. Each of four vertical blanks carries 192 map bytes. During horizontal blanks, four bytes at a time replace the hidden tile patterns. The display switches both together on frame five. The camera keeps its low height all the way round, without the lens most ports use to enlarge the middle of the map, and both axes shrink equally for the square pixels, so trees stay round. [Handheld code](src/gbc.asm)
+D-pad moves, A jumps, B turns, Left+B or Select reverses and Start resets. MBC5 selects the view bank. The SM83 keeps 128 shared four-shade patterns and streams 112 angle-specific patterns to the inactive addressing window. Each of four vertical blanks carries 192 map bytes. During horizontal blanks, four bytes at a time replace the hidden tile patterns. The display switches both together on frame five. The camera keeps its low height all the way round, without the lens most ports use to enlarge the middle of the map, and both axes shrink equally for the square pixels, so trees stay round. [Handheld code](src/gbc.asm)
 
 ### NES
 
@@ -215,7 +215,7 @@ Move with the D-pad, jump with button 1 and turn with button 2. Hold Left with 2
 
 ### Game Boy Color
 
-D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.
+D-pad walk, A jump, B rotate, Left+B or Select reverse, Start restart. Collect seven gems.
 
 MBC5 selects the view. Transfers fill alternate VRAM banks and tilemaps. The fox uses hand-drawn 16 × 24 poses. As on the original Game Boy, the camera keeps its low height without a lens and both axes shrink equally, so trees stay round. [Native code](src/gbc.asm) · [Gameplay with sound](downloads/Ridge-gbc.mp4?raw=1)
 

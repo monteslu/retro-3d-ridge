@@ -252,7 +252,7 @@ export async function makeProject(mono = null) {
     ext: mono ? "gb" : "gbc",
     views: 64,
     controls:
-      "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
+      "D-pad walk, A jump, B rotate, Left+B or Select reverse, Start restart. Collect seven gems.",
   };
 }
 

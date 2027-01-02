@@ -51,8 +51,8 @@
     "views": 64,
     "framesPerView": 4,
     "fullTurnSeconds": 4.2861328125,
-    "sha256": "c4840c68bd5a56c83f8e71b9bd37f73e9f2b0cc3d734d70ee65d757adac6216f",
-    "controls": "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
+    "sha256": "ad0e2ebd6ad6e0b56e8dc0d504a739fdf6615d9944c948d807d5f57e61757d29",
+    "controls": "D-pad walk, A jump, B rotate, Left+B or Select reverse, Start restart. Collect seven gems.",
     "format": "gbc"
   },
   "atari7800": {
@@ -106,8 +106,8 @@
     "views": 64,
     "framesPerView": 5,
     "fullTurnSeconds": 5.357666015625,
-    "sha256": "3aad228d3d0c9d0d892e9ad3b73644e639cc629eedc542634d76d859adb03b95",
-    "controls": "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
+    "sha256": "4431fa55e6dbdb4f0f6e73b6dc1035f319e1d6b8c30fdf4df37bdff8bcbb2d3e",
+    "controls": "D-pad walk, A jump, B rotate, Left+B or Select reverse, Start restart. Collect seven gems.",
     "format": "gb"
   },
   "amiga": {
