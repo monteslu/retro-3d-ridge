@@ -111,7 +111,7 @@ int main(bool hard){
   const Spot *spots=(const Spot*)(world+((u32)view<<15)+24064);
   const Spot *p=&spots[pos], *f=&spots[from],*near=walk>4?f:p;
   s16 x=p->x+(((f->x-p->x)*walk)>>3), y=p->y+(((f->y-p->y)*walk)>>3);
-  s16 sx=x<160?0:x>352?192:x-160, sy=y<126?0:y>254?128:y-126;
+  s16 sx=x<160?0:x>352?192:x-160, sy=y<126?0:y>214?88:y-126;
   u16 lift=hop*(32-hop)/9,water=!heights[walk>4?from:pos]&&!lift;
   u16 action=hop?2:walk&&parity?1:0;
   u16 frame=(near->size*3+action)*8+((face-rot)&7);

@@ -95,7 +95,7 @@
     "views": 64,
     "framesPerView": 5,
     "fullTurnSeconds": 5.340209440026595,
-    "sha256": "a5c9a89abcd584e2d4ab219db3fe471e683bccffe8360a06699db3352d101629",
+    "sha256": "6e847d7f16ec603acbe5a95089bda542fa9aa2885ea7e127ff1e2161fe1ca2af",
     "controls": "D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.",
     "format": "bin"
   },

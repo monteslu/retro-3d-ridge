@@ -251,7 +251,7 @@ After building, run `node scripts/play.js gb` or `node scripts/play.js amiga` to
 
 D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.
 
-The VDP fills a second set of patterns and latches scrolling and the map together. Four palettes separate foliage, water, banks and characters. The YM2612 plays a six-channel FM arrangement of River Walk. [Native code](src/genesis.c) · [Gameplay with sound](downloads/Ridge-genesis.mp4?raw=1)
+The camera keeps its low height all the way round without a lens, and the picture is scaled for the console's 32:35 pixels, so trees stay round on a television. The VDP fills a second set of patterns and latches scrolling and the map together. Four palettes separate foliage, water, banks and characters. The YM2612 plays a six-channel FM arrangement of River Walk. [Native code](src/genesis.c) · [Gameplay with sound](downloads/Ridge-genesis.mp4?raw=1)
 
 ### Super NES
 

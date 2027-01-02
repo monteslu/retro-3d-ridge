@@ -44,16 +44,40 @@ function encode(src, limit, palette, patterns) {
   for (const a of src) a.id += first + palette * 8192;
   for (const a of code) patterns.push(Array.from(a,Math.round));
 }
+// The 768 x 512 world becomes 512 x 312. With the console's 32:35 pixels both
+// axes then shrink equally and trees stay round on a 4:3 television. The
+// camera keeps its low height all the way round and uses no lens.
+const HEIGHT = 312;
+// Scenery in front of each 8-pixel column of the fox. The program tests one bit
+// for every 16/3 lines above the ground.
+function masks(p, i, n, { depth, depthScale, clipSlope }) {
+  const t = (2 * Math.PI * n) / 64;
+  const z = Math.sin(t) * ((i % 32) - 16) + Math.cos(t) * ((i >> 5) - 16) + (depthScale * heights[i]) / 12;
+  return [-12, 0, 12].map((dx) => {
+    let mask = 0;
+    for (let bit = 0; bit < 8; bit++) {
+      const rise = Math.round(((4 + bit * 8) * 512) / (1.5 * HEIGHT));
+      let hits = 0;
+      for (const v of [-3, 0, 3])
+        for (const u of [-4, 0, 4]) {
+          const x = p.x + dx + u;
+          if (x >= 0 && x < 768 && depth[(p.y - rise + v) * 3072 + 2 * x] > z + 0.77 + rise * clipSlope) hits++;
+        }
+      if (hits >= 5) mask |= 1 << bit;
+    }
+    return mask;
+  });
+}
 export async function makeProject() {
   const out = Buffer.alloc(32768 * 64);
   for (let n = 0; n < 64; n++) {
-    const { light, project } = view(n, 64, true, null, null, 1.64);
-    const pixels = landscape(light, 352);
+    const samples = {}, { light, project } = view(n, 64, true, null, samples, 1, true);
+    const pixels = landscape(light, HEIGHT);
     const tiles = [],
       land = [],
       water = [],
       bank = [];
-    for (let i = 0; i < 64 * 44; i++) {
+    for (let i = 0; i < 8 * HEIGHT; i++) {
       let a = new Uint8Array(64),
         wet = 0;
       for (let k = 0; k < 64; k++) {
@@ -95,11 +119,13 @@ export async function makeProject() {
       out.writeUInt16BE(t.flip + t.id + 576 * (n % 2), offset);
       offset += 2;
     }
-    for (let p of project) {
+    // The map keeps room for 44 rows of 64 tiles.
+    offset = n * 32768 + 24064;
+    for (const [i, p] of project.entries()) {
       if (p) {
         out.writeUInt16BE(Math.round(p.x / 1.5), offset);
-        out.writeUInt16BE(Math.round((p.y * 352) / 512), offset + 2);
-        out.set([p.size, ...p.masks], offset + 4);
+        out.writeUInt16BE(Math.round((p.y * HEIGHT) / 512), offset + 2);
+        out.set([p.size, ...masks(p, i, n, samples)], offset + 4);
       }
       offset += 8;
     }
