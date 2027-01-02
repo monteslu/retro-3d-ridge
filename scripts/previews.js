@@ -19,6 +19,7 @@ const previews = {
   amiga: [33, 320, 240, 48],
   nes: [28, 256, 224, 96],
   nesmmc3: [28, 256, 224, 96],
+  nesn8: [28, 256, 224, 96],
   snes: [28, 256, 224, 96],
   genesis: [29, 256, 192, 48],
   gbc: [28, 160, 144, 32],
@@ -34,7 +35,7 @@ for (const [id, [first, w, h, colors]] of Object.entries(previews)) {
   const { views, framesPerView, fullTurnSeconds } = systems[id];
   const select = "not(mod(n," + framesPerView + "))";
   // NES continues through the pause, aerial views and return in river.js.
-  const aerial = { nes: 184, nesmmc3: 140 }[id] ?? 0;
+  const aerial = { nes: 184, nesmmc3: 140, nesn8: 140 }[id] ?? 0;
   const filters = [
     "trim=start_frame=" +
       first +
