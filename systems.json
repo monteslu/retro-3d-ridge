@@ -51,7 +51,7 @@
     "views": 64,
     "framesPerView": 4,
     "fullTurnSeconds": 4.2861328125,
-    "sha256": "d1abaf90ca8bbcb9ad6af1efab2d7cab41cb0b82021942cc9c539f705e8e42e2",
+    "sha256": "c4840c68bd5a56c83f8e71b9bd37f73e9f2b0cc3d734d70ee65d757adac6216f",
     "controls": "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
     "format": "gbc"
   },

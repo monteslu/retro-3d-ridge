@@ -217,7 +217,7 @@ Move with the D-pad, jump with button 1 and turn with button 2. Hold Left with 2
 
 D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.
 
-MBC5 selects the view. Transfers fill alternate VRAM banks and tilemaps. The fox uses hand-drawn 16 × 24 poses. [Native code](src/gbc.asm) · [Gameplay with sound](downloads/Ridge-gbc.mp4?raw=1)
+MBC5 selects the view. Transfers fill alternate VRAM banks and tilemaps. The fox uses hand-drawn 16 × 24 poses. As on the original Game Boy, the camera keeps its low height without a lens and both axes shrink equally, so trees stay round. [Native code](src/gbc.asm) · [Gameplay with sound](downloads/Ridge-gbc.mp4?raw=1)
 
 ### MSX2
 

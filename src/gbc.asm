@@ -574,8 +574,7 @@ Draw:
  ld hl,$c01c
  call Blend
 .still
- ; Keep a 160 x 144 viewport inside the full terrain: 256 x 192 on the
- ; Color and 256 x 170 on the original, whose scenery is not stretched.
+ ; Keep a 160 x 144 viewport inside the full 256 x 170 terrain.
  ld a,[$c01b]
  sub 80
  jr nc,.x0
@@ -595,15 +594,9 @@ Draw:
  jr nc,.y0
  xor a
 .y0
-IF DEF(DMG)
  cp 27
  jr c,.y1
  ld a,26
-ELSE
- cp 49
- jr c,.y1
- ld a,48
-ENDC
 .y1
  ld [$c01a],a
  ld b,a

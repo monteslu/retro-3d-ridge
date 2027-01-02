@@ -1,7 +1,6 @@
-import {makeProject as handheld} from "./gbc.js";
+import {makeProject as handheld,ROWS,CELLS} from "./gbc.js";
 import {quantize} from "./ridge-tiles.js";
 import {match,joinEdges} from "./fit.js";
-import {heights} from "./world.js";
 
 // LCDC bit 4 selects $8000 or $9000 for tiles below 128. Indices
 // 128–255 always select $8800. Leave $8000–80ff free for the actors.
@@ -12,31 +11,10 @@ function pack(tile,bytes,at){
       bytes[at+(j>>3)*2+plane]|=((shade>>plane)&1)<<(7-(j&7));
   }
 }
-// The screen's pixels are square, so both axes shrink to one third and trees
-// stay round. The world is then 170 lines tall and its last row partly unused.
-const ROWS=22, CELLS=ROWS*32;
-// Heights, in world pixels, where scenery may hide the shadow, feet, torso and
-// head. The program tests bits 0, 1, 3 and 6, or the ones above during a jump.
-const rises=[4,12,24,36,44,52,60,72];
-function cover(p,i,n,{depth,depthScale,clipSlope}){
-  const t=2*Math.PI*n/64;
-  const z=Math.sin(t)*(i%32-16)+Math.cos(t)*((i>>5)-16)+depthScale*heights[i]/12;
-  let mask=0;
-  rises.forEach((rise,bit)=>{
-    let hits=0;
-    for(const v of [-4,0,4])for(const u of [-4,0,4]){
-      const x=p.x+u;
-      if(x>=0&&x<768&&depth[(p.y-rise+v)*3072+2*x]>z+0.77+rise*clipSlope)hits++;
-    }
-    if(hits>=5)mask|=1<<bit;
-  });
-  return mask;
-}
 export function makeProject() {
   const tiles=[];
   const shade=v=>Math.max(0,Math.min(3,Math.round(v/16)));
   return handheld({
-    cover,
     add(light) {
       for(let y=0;y<ROWS*8;y+=8)for(let x=0;x<256;x+=8){
         const t=new Uint8Array(64);
