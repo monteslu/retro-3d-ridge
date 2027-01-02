@@ -191,16 +191,17 @@ export async function makeProject(mono = null) {
   const data = Buffer.alloc(64 * 16384);
   const coverage=mono?null:new Uint8Array(768*512);
   for (let n = 0; n < 64; n++) {
-    const { light, project } = view(n, 64, true, coverage, null, 1.7),
+    const samples = mono ? {} : null;
+    const { light, project } = view(n, 64, true, coverage, samples, mono ? 1 : 1.7, !!mono),
       base = n * 16384;
     if (mono) mono.add(light);
     else bakeTerrain(n, light, base, data, coverage);
     for (const [i, p] of project.entries())
       if (p) {
         data[base + 0x2000 + i] = Math.round(p.x / 3);
-        data[base + 0x2400 + i] = Math.round((p.y * 192) / 512);
+        data[base + 0x2400 + i] = Math.round(mono ? p.y / 3 : (p.y * 192) / 512);
         data[base + 0x2800 + i] = heights[i] === 0 ? 1 : 0;
-        data[base + 0x2c00 + i] = p.masks[1];
+        data[base + 0x2c00 + i] = mono ? mono.cover(p, i, n, samples) : p.masks[1];
       }
     data.set(heights, base + 0x3000);
   }

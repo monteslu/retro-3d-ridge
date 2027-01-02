@@ -16,7 +16,7 @@ Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.c
 
 [Download all 20 builds for 19 systems](https://github.com/monteslu/retro-3d-ridge/releases/download/v2.0.1/Ridge-ROMs.zip) · [Release notes and videos](https://github.com/monteslu/retro-3d-ridge/releases/tag/v2.0.1)
 
-Turn halfway around the valley to look down on the river, then keep turning to descend through the trees. On NES, press Select to go overhead and B to switch views. Every other build changes elevation as you turn. The Atari 2600 keeps the rise small so the fox stays on screen.
+Turn halfway around the valley to look down on the river, then keep turning to descend through the trees. On NES, press Select to go overhead and B to switch views. Most other builds change elevation as you turn. The Atari 2600 keeps the rise small so the fox stays on screen.
 
 Walk behind a hillside and watch which parts of the fox disappear. Most builds sample nine points per sprite cell. GBA uses finer sections of the character, and the monochrome Mac draws eight strips with separate clipping. The [NES cartridge inspector](downloads/Ridge-nes-inspector.html?raw=1) lets you explore the stored maps and depth data offline.
 
@@ -177,7 +177,7 @@ See [the shared 6502 logic](src/c64-pce.s) for C64 and PC Engine.
 
 ### Original Game Boy
 
-D-pad moves, A jumps, B turns, Select reverses and Start resets. MBC5 selects the view bank. The SM83 keeps 128 shared four-shade patterns and streams 112 angle-specific patterns to the inactive addressing window. Each of four vertical blanks carries 192 map bytes. During horizontal blanks, four bytes at a time replace the hidden tile patterns. The display switches both together on frame five. [Handheld code](src/gbc.asm)
+D-pad moves, A jumps, B turns, Select reverses and Start resets. MBC5 selects the view bank. The SM83 keeps 128 shared four-shade patterns and streams 112 angle-specific patterns to the inactive addressing window. Each of four vertical blanks carries 192 map bytes. During horizontal blanks, four bytes at a time replace the hidden tile patterns. The display switches both together on frame five. The camera keeps its low height all the way round, without the lens most ports use to enlarge the middle of the map, and both axes shrink equally for the square pixels, so trees stay round. [Handheld code](src/gbc.asm)
 
 ### NES
 
