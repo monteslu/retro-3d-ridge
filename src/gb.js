@@ -1,4 +1,4 @@
-import {makeProject as handheld} from "./gbc.js";
+import {makeProject as handheld,ROWS,CELLS} from "./gbc.js";
 import {quantize} from "./ridge-tiles.js";
 import {match,joinEdges} from "./fit.js";
 
@@ -16,10 +16,10 @@ export function makeProject() {
   const shade=v=>Math.max(0,Math.min(3,Math.round(v/16)));
   return handheld({
     add(light) {
-      for(let y=0;y<192;y+=8)for(let x=0;x<256;x+=8){
+      for(let y=0;y<ROWS*8;y+=8)for(let x=0;x<256;x+=8){
         const t=new Uint8Array(64);
         for(let j=0;j<64;j++){
-          const start=Math.floor((y+(j>>3))*512/192)*768+(x+(j&7))*3;
+          const start=Math.min(509,(y+(j>>3))*3)*768+(x+(j&7))*3;
           let wet=0,w=0,land=0;
           for(let a=0;a<3;a++)for(let b=0;b<3;b++){
             const l=light[start+a*768+b];
@@ -39,17 +39,17 @@ export function makeProject() {
       const shared=quantize(tiles,128).map(t=>t.map(v=>16*shade(v)));
       shared.forEach((t,i)=>pack(t,patterns,i*16));
       for(let n=0;n<64;n++){
-        const frame=tiles.slice(n*768,n*768+768),base=n*16384;
+        const frame=tiles.slice(n*CELLS,(n+1)*CELLS),base=n*16384;
         const stat=frame.map(t=>match(t,shared)),table=shared.slice();
         // Greedily fit the worst represented contour. A chosen pattern
         // also replaces every other tile it represents more accurately.
         for(let k=0;k<112;k++){
           let worst=0;
-          for(let i=1;i<768;i++)if(stat[i].error>stat[worst].error)worst=i;
+          for(let i=1;i<CELLS;i++)if(stat[i].error>stat[worst].error)worst=i;
           const t=frame[worst].map(v=>16*shade(v));
           table.push(t);
           pack(t,data,base+768+k*16);
-          for(let i=0;i<768;i++){
+          for(let i=0;i<CELLS;i++){
             const hit=match(frame[i],[t],stat[i].error);
             if(hit.id===0)stat[i]={id:k+128,error:hit.error};
           }

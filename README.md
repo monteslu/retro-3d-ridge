@@ -16,7 +16,7 @@ Ridge began with [Benj Edwards’ BX3D demo for the NES](https://www.bxfoundry.c
 
 [Download all 20 builds for 19 systems](https://github.com/monteslu/retro-3d-ridge/releases/download/v2.0.1/Ridge-ROMs.zip) · [Release notes and videos](https://github.com/monteslu/retro-3d-ridge/releases/tag/v2.0.1)
 
-Turn halfway around the valley to look down on the river, then keep turning to descend through the trees. On NES, press Select to go overhead and B to switch views. Every other build changes elevation as you turn. The Atari 2600 keeps the rise small so the fox stays on screen.
+Turn halfway around the valley to look down on the river, then keep turning to descend through the trees. On NES, press Select to go overhead and B to switch views. Most other builds change elevation as you turn. The Atari 2600 keeps the rise small so the fox stays on screen.
 
 Walk behind a hillside and watch which parts of the fox disappear. Most builds sample nine points per sprite cell. GBA uses finer sections of the character, and the monochrome Mac draws eight strips with separate clipping. The [NES cartridge inspector](downloads/Ridge-nes-inspector.html?raw=1) lets you explore the stored maps and depth data offline.
 
@@ -179,7 +179,7 @@ See [the shared 6502 logic](src/c64-pce.s) for C64 and PC Engine.
 
 ### Original Game Boy
 
-D-pad moves, A jumps, B turns, Select reverses and Start resets. MBC5 selects the view bank. The SM83 keeps 128 shared four-shade patterns and streams 112 angle-specific patterns to the inactive addressing window. Each of four vertical blanks carries 192 map bytes. During horizontal blanks, four bytes at a time replace the hidden tile patterns. The display switches both together on frame five. [Handheld code](src/gbc.asm)
+D-pad moves, A jumps, B turns, Left+B or Select reverses and Start resets. MBC5 selects the view bank. The SM83 keeps 128 shared four-shade patterns and streams 112 angle-specific patterns to the inactive addressing window. Each of four vertical blanks carries 192 map bytes. During horizontal blanks, four bytes at a time replace the hidden tile patterns. The display switches both together on frame five. The camera keeps its low height all the way round, without the lens most ports use to enlarge the middle of the map, and both axes shrink equally for the square pixels, so trees stay round. [Handheld code](src/gbc.asm)
 
 ### NES
 
@@ -205,7 +205,7 @@ MARIA reads alternating display lists from cartridge RAM. The game uses 512 RAM 
 
 Walk with the D-pad, jump with Button 1 and hold Button 2 to turn. Hold Left with Button 2 to reverse the orbit. Press both buttons together to restart. In romdev the two buttons map to RetroPad B and A respectively.
 
-The [generator](src/sms.js) stores a 768 × 512 landscape for each angle in its own 16 KiB Sega mapper bank. The [Z80 game](src/sms.c) follows the fox through a 256 × 192 viewport. As the camera scrolls, the VDP wraps the tilemap and the Z80 replaces the incoming rows and columns. An eight-pixel left border hides partially fetched tiles. It keeps 256 terrain patterns in VRAM and reuses them with horizontal and vertical flips. The Z80 streams 48 angle-specific tiles and 25 map rows to the inactive page over two frames. It spaces writes 28 CPU cycles apart during active display and sends a faster burst during vertical blanking. The VDP switches maps alongside the sprite update. That gives about 30 camera updates per second with 128 angles per orbit. The generator fits shoreline tiles by the shape of the bank, then shades land and water separately. Two blue-green colors blend pixels along the waterline. This work happens when building the cartridge.
+The [generator](src/sms.js) stores a 672 × 512 landscape for each angle in its own 16 KiB Sega mapper bank. The camera keeps its low height all the way round, and the landscape is narrowed to suit the console's 8:7 pixels, so trees stay round on a television. The [Z80 game](src/sms.c) follows the fox through a 256 × 192 viewport. As the camera scrolls, the VDP wraps the tilemap and the Z80 replaces the incoming rows and columns. An eight-pixel left border hides partially fetched tiles. It keeps 256 terrain patterns in VRAM and reuses them with horizontal and vertical flips. The Z80 streams 48 angle-specific tiles and 25 map rows to the inactive page over two frames. It spaces writes 28 CPU cycles apart during active display and sends a faster burst during vertical blanking. The VDP switches maps alongside the sprite update. That gives about 30 camera updates per second with 128 angles per orbit. The generator fits shoreline tiles by the shape of the bank, then shades land and water separately. Two blue-green colors blend pixels along the waterline. This work happens when building the cartridge.
 
 Separate depth masks for the two halves of the fox let trees cover him as he moves. The PSG plays music, jump sounds and crystal chimes.
 
@@ -217,9 +217,9 @@ Move with the D-pad, jump with button 1 and turn with button 2. Hold Left with 2
 
 ### Game Boy Color
 
-D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.
+D-pad walk, A jump, B rotate, Left+B or Select reverse, Start restart. Collect seven gems.
 
-MBC5 selects the view. Transfers fill alternate VRAM banks and tilemaps. The fox uses hand-drawn 16 × 24 poses. [Native code](src/gbc.asm) · [Gameplay with sound](downloads/Ridge-gbc.mp4?raw=1)
+MBC5 selects the view. Transfers fill alternate VRAM banks and tilemaps. The fox uses hand-drawn 16 × 24 poses. As on the original Game Boy, the camera keeps its low height without a lens and both axes shrink equally, so trees stay round. [Native code](src/gbc.asm) · [Gameplay with sound](downloads/Ridge-gbc.mp4?raw=1)
 
 ### MSX2
 
@@ -253,7 +253,7 @@ After building, run `node scripts/play.js gb` or `node scripts/play.js amiga` to
 
 D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.
 
-The VDP fills a second set of patterns and latches scrolling and the map together. Four palettes separate foliage, water, banks and characters. The YM2612 plays a six-channel FM arrangement of River Walk. [Native code](src/genesis.c) · [Gameplay with sound](downloads/Ridge-genesis.mp4?raw=1)
+The camera keeps its low height all the way round without a lens, and the picture is scaled for the console's 32:35 pixels, so trees stay round on a television. The VDP fills a second set of patterns and latches scrolling and the map together. Four palettes separate foliage, water, banks and characters. The YM2612 plays a six-channel FM arrangement of River Walk. [Native code](src/genesis.c) · [Gameplay with sound](downloads/Ridge-genesis.mp4?raw=1)
 
 ### Super NES
 
@@ -277,7 +277,7 @@ The [GameTank code](src/gametank.s) uses the stock blitter and a shared dictiona
 
 ### Game Boy Advance
 
-Move with the D-pad, jump with A, rotate with B or R, reverse with Left + B or L, and restart with Start. The [generator](src/gba.js) shares a library of 4 × 4 gradients across each group of four angles. An [ARM routine](src/gba-strip.s) in internal RAM expands four rows at a time into the hidden Mode 4 page. [The game](src/gba.c) flips pages every other frame. Twelve vertical depth masks let the fox pass behind the canopy as the camera turns.
+Move with the D-pad, jump with A, rotate with B or R, reverse with Left + B or L, and restart with Start. The [generator](src/gba.js) shares a library of 4 × 4 gradients across each group of four angles. An [ARM routine](src/gba-strip.s) in internal RAM expands four rows at a time into the hidden Mode 4 page. [The game](src/gba.c) flips pages every other frame. Twelve vertical depth masks let the fox pass behind the canopy as the camera turns. The camera keeps its low height all the way round without a lens, so trees stay round.
 
 ### Nintendo 64
 

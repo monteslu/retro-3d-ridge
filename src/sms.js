@@ -128,7 +128,7 @@ function fit(t, pattern, id) {
     if (!e) break;
   }
 }
-function terrain(data, camera) {
+function terrain(data, camera, columns) {
   const groups = [[], [], []];
   // Train on sixteen evenly spaced views, then pack one angle at a time.
   function render(n) {
@@ -143,7 +143,9 @@ function terrain(data, camera) {
       data[base + 5120 + i] = p.masks[0];
       data[base + 6144 + i] = p.masks[2];
     }
-    return Array.from({ length: 96 * 64 }, (_, i) => sample(light, i));
+    const frame = [];
+    for (let i = 0; i < 96 * 64; i++) if (i % 96 < columns) frame.push(Object.assign(sample(light, i), { i }));
+    return frame;
   }
   for (let n = 0; n < 128; n += 8)
     for (const { seed } of render(n)) {
@@ -183,16 +185,69 @@ function terrain(data, camera) {
       for (const t of frame) if (t.err) fit(t, p, 256 + (n & 1) * 48 + j);
     }
 
-    frame.forEach((t, i) => data.writeUInt16LE(t.word, base + 1536 + 2 * i));
+    for (const t of frame) data.writeUInt16LE(t.word, base + 1536 + 2 * t.i);
   }
 }
+// The console's pixels are 8:7, so the 768-pixel world narrows to 672 and trees
+// stay round on a 4:3 television. The camera keeps its low height all the way
+// round. Maps keep a stride of 96 tiles.
+const WIDTH = 672;
+// Scenery in front of the fox's left half, center and right half, one bit for
+// every four lines above the ground.
+function cover(p, v, height, { depth, depthScale, clipSlope }) {
+  const z = v + (depthScale * height) / 12;
+  return [-5, 0, 5].map((dx) => {
+    let mask = 0;
+    for (let bit = 0; bit < 8; bit++) {
+      const rise = 4 + 4 * bit;
+      let hits = 0;
+      for (const b of [-3, 0, 3])
+        for (const a of [-3, 0, 3]) {
+          const x = p.x + dx + a;
+          if (x >= 0 && x < 768 && depth[(p.y - rise + b) * 3072 + 2 * x] > z + 0.77 + rise * clipSlope) hits++;
+        }
+      if (hits >= 5) mask |= 1 << bit;
+    }
+    return mask;
+  });
+}
+function steadyView(n) {
+  const samples = {}, { project } = view(n, 128, true, null, samples, 1, true);
+  const light = new Float32Array(768 * 512).fill(-1.4);
+  const step = 1536 / WIDTH;
+  for (let x = 0; x < WIDTH; x++) {
+    // Weigh each of the renderer's half-pixel samples by its overlap.
+    const from = x * step, to = from + step, columns = [];
+    for (let i = Math.floor(from); i < Math.min(1536, to); i++)
+      columns.push([i, Math.min(i + 1, to) - Math.max(i, from)]);
+    for (let y = 0; y < 512; y++) {
+      let wet = 0, sum = 0;
+      for (const [i, w] of columns)
+        for (const k of [3072 * y + i, 3072 * y + 1536 + i]) {
+          const v = samples.light[k];
+          sum += w * v;
+          if (v < 0) wet += w;
+        }
+      const part = wet / (2 * step);
+      // Resolve banks separately, as the renderer does, so signs cannot cancel.
+      light[y * 768 + x] = part < 0.01 || part > 0.99 ? sum / (2 * step) : part >= 0.5 ? -1.65 : 2.45;
+    }
+  }
+  const t = (2 * Math.PI * n) / 128;
+  project.forEach((p, i) => {
+    if (!p) return;
+    p.masks = cover(p, Math.sin(t) * ((i % 32) - 16) + Math.cos(t) * ((i >> 5) - 16), heights[i], samples);
+    p.x = Math.round((p.x * WIDTH) / 768);
+  });
+  return { light, project };
+}
 export function makeProject() {
-  return makeMode4();
+  return makeMode4(null, steadyView, WIDTH);
 }
 
-export async function makeMode4(gearPalette, camera = (n) => view(n, 128, true)) {
+export async function makeMode4(gearPalette, camera, width = 768) {
   const banks = Buffer.alloc(4 << 20);
-  terrain(banks, camera);
+  terrain(banks, camera, width / 8);
   const art = handheldActors(),
     actors = Buffer.alloc(32 * 258);
   for (let i = 0; i < 258; i++) {

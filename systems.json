@@ -17,7 +17,7 @@
     "views": 128,
     "framesPerView": 2,
     "fullTurnSeconds": 4.2721675524917115,
-    "sha256": "3d120633f13a235caaff538ffa803c5b8373f8af69c22f79059c95bb36f72049",
+    "sha256": "97acf130746ec8fcae005f49050042b32d064a33dde0d86d2b42275c2648a2ea",
     "controls": "D-pad walks, 1 jumps, 2 turns, Left + 2 reverses, both buttons restart.",
     "format": "sms"
   },
@@ -51,8 +51,8 @@
     "views": 64,
     "framesPerView": 4,
     "fullTurnSeconds": 4.2861328125,
-    "sha256": "d1abaf90ca8bbcb9ad6af1efab2d7cab41cb0b82021942cc9c539f705e8e42e2",
-    "controls": "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
+    "sha256": "ad0e2ebd6ad6e0b56e8dc0d504a739fdf6615d9944c948d807d5f57e61757d29",
+    "controls": "D-pad walk, A jump, B rotate, Left+B or Select reverse, Start restart. Collect seven gems.",
     "format": "gbc"
   },
   "atari7800": {
@@ -95,7 +95,7 @@
     "views": 64,
     "framesPerView": 5,
     "fullTurnSeconds": 5.340209440026595,
-    "sha256": "a5c9a89abcd584e2d4ab219db3fe471e683bccffe8360a06699db3352d101629",
+    "sha256": "6e847d7f16ec603acbe5a95089bda542fa9aa2885ea7e127ff1e2161fe1ca2af",
     "controls": "D-pad walk, A/C rotate, B jump, Start restart. RetroPad y/b/a correspond to A/B/C. Collect seven gems.",
     "format": "bin"
   },
@@ -106,8 +106,8 @@
     "views": 64,
     "framesPerView": 5,
     "fullTurnSeconds": 5.357666015625,
-    "sha256": "bb8ccc00bd0c045b8e188556f0a3947bc14d04bf00fe696b67093b48584afa47",
-    "controls": "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
+    "sha256": "4431fa55e6dbdb4f0f6e73b6dc1035f319e1d6b8c30fdf4df37bdff8bcbb2d3e",
+    "controls": "D-pad walk, A jump, B rotate, Left+B or Select reverse, Start restart. Collect seven gems.",
     "format": "gb"
   },
   "amiga": {
@@ -152,7 +152,7 @@
     "fullTurnSeconds": 4.286132812500419,
     "controls": "D-pad walks, A jumps, B or R turns, Left+B or L reverses, Start resets.",
     "format": "gba",
-    "sha256": "50d322b3b56f0203e164e086cfe5accd9de42b8b5ade7d0dd178473286e9242c"
+    "sha256": "37555b676e2d32079119c625c89067a7b9290c0ea1c955a74c8adc7877803e9f"
   },
   "mac": {
     "fps": 60,

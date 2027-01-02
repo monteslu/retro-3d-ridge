@@ -292,6 +292,11 @@ ENDC
  ld hl,$c012
  bit 1,b
  jr z,.back
+ ; B turns. Select, or Left held with B, turns the other way.
+ ld a,$20
+ call Pad
+ bit 1,a
+ jr nz,.back
  inc [hl]
  jr .mask
 .back
@@ -574,7 +579,7 @@ Draw:
  ld hl,$c01c
  call Blend
 .still
- ; Keep a 160 x 144 viewport inside the full 256 x 192 terrain.
+ ; Keep a 160 x 144 viewport inside the full 256 x 170 terrain.
  ld a,[$c01b]
  sub 80
  jr nc,.x0
@@ -594,9 +599,9 @@ Draw:
  jr nc,.y0
  xor a
 .y0
- cp 49
+ cp 27
  jr c,.y1
- ld a,48
+ ld a,26
 .y1
  ld [$c01a],a
  ld b,a

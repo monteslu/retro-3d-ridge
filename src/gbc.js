@@ -1,6 +1,27 @@
 import { readFile } from "node:fs/promises";
 import { quantize } from "./ridge-tiles.js";
 import { view, heights, points, cell } from "./world.js";
+// The screen's pixels are square, so both axes shrink to one third and trees
+// stay round. The world is then 170 lines tall and its last row partly unused.
+export const ROWS = 22, CELLS = ROWS * 32;
+// Heights, in world pixels, where scenery may hide the shadow, feet, torso and
+// head. The program tests bits 0, 1, 3 and 6, or the ones above during a jump.
+const rises = [4, 12, 24, 36, 44, 52, 60, 72];
+function cover(p, i, n, { depth, depthScale, clipSlope }) {
+  const t = (2 * Math.PI * n) / 64;
+  const z = Math.sin(t) * ((i % 32) - 16) + Math.cos(t) * ((i >> 5) - 16) + (depthScale * heights[i]) / 12;
+  let mask = 0;
+  rises.forEach((rise, bit) => {
+    let hits = 0;
+    for (const v of [-4, 0, 4])
+      for (const u of [-4, 0, 4]) {
+        const x = p.x + u;
+        if (x >= 0 && x < 768 && depth[(p.y - rise + v) * 3072 + 2 * x] > z + 0.77 + rise * clipSlope) hits++;
+      }
+    if (hits >= 5) mask |= 1 << bit;
+  });
+  return mask;
+}
 // Luminous cold shadows turn to warm highlights at the top of the canopy.
 // The same tones recur across adjacent ramps to avoid abrupt palette changes.
 const ramps = [
@@ -131,13 +152,13 @@ function bakeTerrain(n, light, base, data, coverage) {
     shores = [],
     land = [],
     water = [];
-  for (let i = 0; i < 768; i++) {
+  for (let i = 0; i < CELLS; i++) {
     const a = new Uint8Array(64);
     let wet = 0;
     for (let j = 0; j < 64; j++) {
       const x = (i % 32) * 8 + (j % 8),
         y = (i >> 5) * 8 + (j >> 3);
-      const p = Math.floor((y * 512) / 192) * 768 + x * 3;
+      const p = Math.min(509, y * 3) * 768 + x * 3;
       let w = 0,
         l = 0,
         area = 0, count = 0;
@@ -191,16 +212,17 @@ export async function makeProject(mono = null) {
   const data = Buffer.alloc(64 * 16384);
   const coverage=mono?null:new Uint8Array(768*512);
   for (let n = 0; n < 64; n++) {
-    const { light, project } = view(n, 64, true, coverage, null, 1.7),
+    const samples = {};
+    const { light, project } = view(n, 64, true, coverage, samples, 1, true),
       base = n * 16384;
     if (mono) mono.add(light);
     else bakeTerrain(n, light, base, data, coverage);
     for (const [i, p] of project.entries())
       if (p) {
         data[base + 0x2000 + i] = Math.round(p.x / 3);
-        data[base + 0x2400 + i] = Math.round((p.y * 192) / 512);
+        data[base + 0x2400 + i] = Math.round(p.y / 3);
         data[base + 0x2800 + i] = heights[i] === 0 ? 1 : 0;
-        data[base + 0x2c00 + i] = p.masks[1];
+        data[base + 0x2c00 + i] = cover(p, i, n, samples);
       }
     data.set(heights, base + 0x3000);
   }
@@ -230,7 +252,7 @@ export async function makeProject(mono = null) {
     ext: mono ? "gb" : "gbc",
     views: 64,
     controls:
-      "D-pad walk, A jump, B/Select rotate, Start restart. Collect seven gems.",
+      "D-pad walk, A jump, B rotate, Left+B or Select reverse, Start restart. Collect seven gems.",
   };
 }
 

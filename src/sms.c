@@ -165,7 +165,12 @@ static const u8 *mapAt(u8 col,u8 row){
  return (const u8 *)(0x8600+192*(u16)row+2*col);
 }
 static void focus(void){
+#ifdef GEAR
  cameraX=x<132?0:x>643?511:x-132;
+#else
+ // The Master System's landscape is 672 pixels wide.
+ cameraX=x<132?0:x>547?415:x-132;
+#endif
  cameraY=y<108?0:y>427?319:y-108;
 }
 static void prepareEdges(void){
