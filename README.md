@@ -50,6 +50,7 @@ Select a system name for controls and implementation notes. Each animation opens
 | **[Macintosh II · Color](#macintosh-ii-preview)**<br>[App](downloads/Ridge-maccolor.bin?raw=1) · [Video](downloads/Ridge-maccolor.mp4?raw=1) | [<img src="previews/v2/maccolor.gif" width="320" alt="Macintosh II · Color camera rotation">](screenshots/maccolor/) | [<img src="screenshots/maccolor/water.png" width="320" alt="The fox wading on Macintosh II · Color">](screenshots/maccolor/water.png) |
 | **[GameTank](#gametank)**<br>[ROM](downloads/Ridge-gametank.gtr?raw=1) · [Video](downloads/Ridge-gametank.mp4?raw=1) | [<img src="previews/v2/gametank.gif" width="320" alt="GameTank camera rotation">](screenshots/gametank/) | [<img src="screenshots/gametank/water.png" width="320" alt="The fox wading on GameTank">](screenshots/gametank/water.png) |
 | **[Game Boy Advance](#game-boy-advance)**<br>[ROM](downloads/Ridge-gba.gba?raw=1) · [Video](downloads/Ridge-gba.mp4?raw=1) | [<img src="previews/v2/gba.gif" width="320" alt="Game Boy Advance camera rotation">](screenshots/gba/) | [<img src="screenshots/gba/water.png" width="320" alt="The fox wading on Game Boy Advance">](screenshots/gba/water.png) |
+| **[Nintendo 64](#nintendo-64)**<br>[ROM](downloads/Ridge-n64.z64?raw=1) · [Video](downloads/Ridge-n64.mp4?raw=1) | [<img src="previews/v2/n64.gif" width="320" alt="Nintendo 64 camera rotation">](screenshots/n64/) | [<img src="screenshots/n64/finish.png" width="320" alt="All seven crystals on Nintendo 64">](screenshots/n64/finish.png) |
 
 All captures come from romdev emulators. Physical hardware and flash cartridges are untested. Both Mac applications require the [Mini vMac preview plugin](#macintosh-ii-preview).
 
@@ -140,6 +141,7 @@ On systems where the orchard looked small, the camera now gives the middle of th
 | [`maccolor`](src/maccolor.js) | 68k, Color QuickDraw preview | 48 | 6 | 4.80 s | 6 |
 | [`gametank`](src/gametank.js) | 2 MiB Flash2M, GRAM and blitter | 96 | 2 | 3.20 s | 8 |
 | [`gba`](src/gba.js) | ARM7TDMI, Mode 4 | 128 | 2 | 4.29 s | 8 |
+| [`n64`](src/n64.js) | PI streaming, RDP copy mode, steady camera, libdragon IPL3 | 128 | 2 | 4.27 s | 8 |
 
 ## Controls and implementation
 
@@ -276,6 +278,18 @@ The [GameTank code](src/gametank.s) uses the stock blitter and a shared dictiona
 ### Game Boy Advance
 
 Move with the D-pad, jump with A, rotate with B or R, reverse with Left + B or L, and restart with Start. The [generator](src/gba.js) shares a library of 4 × 4 gradients across each group of four angles. An [ARM routine](src/gba-strip.s) in internal RAM expands four rows at a time into the hidden Mode 4 page. [The game](src/gba.c) flips pages every other frame. Twelve vertical depth masks let the fox pass behind the canopy as the camera turns.
+
+### Nintendo 64
+
+Walk with the D-pad, jump with A, turn with B or R, reverse with L, Z or Left + B, and restart with Start.
+
+Like the other cartridges, the N64 draws baked views. [The generator](src/n64.js) renders the GBA's 128 camera angles from the shared orchard: a 512 × 344 picture in the GBA's gradient palette, the fox projection for every cell and the depth masks that hide him behind hills and trees. Each picture is stored whole as an 8-bit colour-indexed texture, so the cartridge holds about 31 MB, and a table of fox positions for every angle stays in RDRAM. During play [the game](src/n64.c) picks the angle, follows the fox, checks slopes and pickups and draws the visible parts of the fox, like the GBA. The RDP copies the visible 320 × 240 window through the palette in copy mode, and the CPU adds the fox, crystals and HUD. The water part of the palette shifts in a slow wave, so the river shimmers.
+
+The PI streams angles from the cartridge into three RDRAM slots while you play. A turn loads the masks the next frame needs and the rows around the fox first, about 130 KB, and the rest of the angle once the camera stops, so a real cartridge bus of about 5 MB/s keeps up with the full turn speed. Play runs once per vertical blank and every frame is shown at the next blank, so the game holds 60 frames per second. The Audio Interface's interrupt queues each 25 ms buffer of River Walk, independent of drawing.
+
+Unlike the other ports, the camera keeps its low height all the way round and there is no lens enlarging the middle of the map. Trees keep their shape as the camera turns, where the shared method squashes them into discs on the far side of the orbit and narrows them near the edges. See [the half turn](screenshots/n64/orbit.png).
+
+The cartridge boots through romdev's copy of the libdragon NTSC IPL3 and is meant for flash carts and accurate emulators. In RetroArch's Mupen64Plus-Next core, set the RDP and RSP plugins to ParaLLEl; the default GLideN64 renderer shows a black screen. The screenshots and video show the cartridge itself in romdev 0.182.0, using ParaLLEl-N64 with the Angrylion RDP and the cxd4 RSP. In an earlier test of the same payload behind romdev's preview loader, a route through all seven crystals held 60 frames per second, also with a test build that slows cartridge copies to real-hardware speed. The romdev version pinned in `package.json` cannot boot the libdragon IPL3, so `npm test` skips the N64 unless `RIDGE_N64=1` is set. Build it with `npm run build -- n64`. To record it, start a newer romdev server and set `ROMDEV_URL` to its address when running `node scripts/play.js n64`, with `--video` for the video. Real hardware is untested.
 
 ## Check a build
 

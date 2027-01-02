@@ -5,11 +5,14 @@ import { resolve } from "node:path";
 import { route } from "../src/world.js";
 export async function river({ platform, info, step, seq, call, out, video }) {
   const md = platform === "genesis";
-  const turn = platform === "c64" ? ["b", "down"] : [md ? "a" : "b"],
-    jump = md || platform === "c64" ? "b" : "a";
+  // The emulator's pad has the N64's A on b and its B on y.
+  const n64 = platform === "n64";
+  const turn = platform === "c64" ? ["b", "down"] : [md ? "a" : n64 ? "y" : "b"],
+    jump = md || n64 || platform === "c64" ? "b" : "a";
   const circle = info.views * info.framesPerView;
   // Keep the fox clear of the foreground tree in the orbit still.
-  const fraction = ["atari5200", "gametank", "nes", "atari7800", "lynx", "gba"].includes(platform)
+  // The N64 shows the far side, where its steady camera differs most.
+  const fraction = n64 ? 0.5 : ["atari5200", "gametank", "nes", "atari7800", "lynx", "gba"].includes(platform)
     ? 0.75
     : 0.25;
   const orbitFrames = Math.round(info.views * fraction) * info.framesPerView;
@@ -123,15 +126,15 @@ export async function river({ platform, info, step, seq, call, out, video }) {
   await complete();
   // Check an intermediate angle too. A full turn alone cannot tell a
   // stationary camera from a working reverse control.
-  if (!video && ["gametank", "msx", "msx2", "mac", "maccolor", "gba"].includes(platform)) {
+  if (!video && ["gametank", "msx", "msx2", "mac", "maccolor", "gba", "n64"].includes(platform)) {
     const isMac = platform.startsWith("mac"),
       msx = platform.startsWith("msx");
     const base = isMac ? 0x20001 : scoreOffset[platform] - 1;
     const angle = async () => (await mem("system_ram", base, 1))[0];
     assert.equal(await angle(), 0);
-    await seq(step(circle / 4, "left", "b"), step(24));
+    await seq(step(circle / 4, "left", ...turn), step(24));
     assert.equal(await angle(), (info.views * 3) / 4);
-    await seq(step((circle * 3) / 4, "left", "b"), step(24));
+    await seq(step((circle * 3) / 4, "left", ...turn), step(24));
     assert.equal(await angle(), 0);
     await seq(msx ? step(16, "a", "b") : step(16, "start"), step(48));
     assert.equal((await mem("system_ram", scoreOffset[platform], 1))[0], 0);

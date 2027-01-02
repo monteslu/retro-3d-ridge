@@ -5,10 +5,11 @@ import { readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 
 export function display(id, dir, video) {
-  if (!["atari2600", "amiga", "gb"].includes(id)) return;
+  if (!["atari2600", "amiga", "gb", "n64"].includes(id)) return;
   const filters = {
     atari2600: "scale=" + (video ? "960:720" : "320:240") + ":flags=neighbor,setsar=1",
     amiga: "crop=640:200:40:18,scale=" + (video ? "960:720" : "320:240") + ":flags=neighbor,setsar=1",
+    n64: "scale=" + (video ? "960:720" : "320:240") + ":flags=neighbor,setsar=1",
     gb: "format=rgb24,lutrgb=r=16+140*val/255:g=46+142*val/255:b=31+34*val/255,format=" +
       (video ? "yuv420p" : "rgb24"),
   };

@@ -3,7 +3,7 @@ import { view, heights, points, cell, fox } from "./world.js";
 
 // Mode 4. Water and grass have independent light ramps. A third ramp
 // blends four bank coverage levels with the local meadow brightness.
-const colors = Buffer.alloc(512);
+export const colors = Buffer.alloc(512);
 function put(i, r, g, b) {
   colors.writeUInt16LE(
     (Math.round(r / 8) & 31) |
@@ -55,7 +55,7 @@ for (let w = 1; w <= 4; w++)
 );
 
 const limit = (x, n) => Math.max(0, Math.min(n, Math.round(x)));
-function gradient(light, x, y) {
+export function gradient(light, x, y) {
   let w = 0,
     l = 0,
     wet = 0;
@@ -74,7 +74,7 @@ function gradient(light, x, y) {
     ? grass
     : 104 + 16 * (Math.round((wet * 5) / 9) - 1) + (grass >> 2);
 }
-function actors() {
+export function actors() {
   const poses = [];
   for (let s = 0; s < 16; s++)
     for (let a = 0; a < 3; a++)
