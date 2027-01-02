@@ -52,7 +52,7 @@ Select a system name for controls and implementation notes. Each animation opens
 | **[Game Boy Advance](#game-boy-advance)**<br>[ROM](downloads/Ridge-gba.gba?raw=1) · [Video](downloads/Ridge-gba.mp4?raw=1) | [<img src="previews/v2/gba.gif" width="320" alt="Game Boy Advance camera rotation">](screenshots/gba/) | [<img src="screenshots/gba/water.png" width="320" alt="The fox wading on Game Boy Advance">](screenshots/gba/water.png) |
 | **[Nintendo 64](#nintendo-64)**<br>[ROM](downloads/Ridge-n64.z64?raw=1) · [Video](downloads/Ridge-n64.mp4?raw=1) | [<img src="previews/v2/n64.gif" width="320" alt="Nintendo 64 camera rotation">](screenshots/n64/) | [<img src="screenshots/n64/finish.png" width="320" alt="All seven crystals on Nintendo 64">](screenshots/n64/finish.png) |
 
-All captures come from romdev emulators. Physical hardware and flash cartridges are untested. Both Mac applications require the [Mini vMac preview plugin](#macintosh-ii-preview).
+All captures come from romdev emulators. The Super NES version also runs on a real console from a Super EverDrive clone. Other physical hardware and flash cartridges are untested. Both Mac applications require the [Mini vMac preview plugin](#macintosh-ii-preview).
 
 ## Build with romdev
 
@@ -136,7 +136,7 @@ On systems where the orchard looked small, the camera now gives the middle of th
 | [`pce`](src/pce.js) | HuCard | 60 | 3 | 3.01 s | 8 |
 | [`amiga`](src/amiga.js) | PAL A500, Copper and blitter | 32 | 4 | 2.56 s | 16 |
 | [`genesis`](src/genesis.js) | 68000 + VDP | 64 | 5 | 5.34 s | 8 |
-| [`snes`](src/snes.js) | Super FX | 60 | 3 | 3.00 s | 16 |
+| [`snes`](src/snes.js) | Mode 1, DMA map flips | 60 | 3 | 3.00 s | 16 |
 | [`mac`](src/mac.js) | 68k, Mini vMac preview | 40 | 8 | 5.33 s | 8 |
 | [`maccolor`](src/maccolor.js) | 68k, Color QuickDraw preview | 48 | 6 | 4.80 s | 6 |
 | [`gametank`](src/gametank.js) | 2 MiB Flash2M, GRAM and blitter | 96 | 2 | 3.20 s | 8 |
@@ -259,7 +259,7 @@ The VDP fills a second set of patterns and latches scrolling and the map togethe
 
 D-pad moves, A jumps, B or R turns, L reverses, Start resets.
 
-The Super FX chip interpolates the fox’s position. DMA fills an inactive tilemap, then swaps in 128 high-detail tiles to preserve edges. Six shoreline palettes follow the light on the grass. The [SPC700 score for *River Walk*](src/snes-music.js) runs independently of the camera, with a separate voice for pickups. [Native code](src/snes.asm) · [Gameplay with sound](downloads/Ridge-snes.mp4?raw=1)
+The PPU’s multiplier interpolates the fox’s position, so the cartridge needs no extra chip. DMA fills an inactive tilemap, then swaps in 128 high-detail tiles to preserve edges. Six shoreline palettes follow the light on the grass. The camera keeps its low height all the way round, without the lens most ports use to enlarge the middle of the map, and the map is drawn for the console’s 8:7 pixels, so trees stay round on a 4:3 television. The [SPC700 score for *River Walk*](src/snes-music.js) runs independently of the camera, with a separate voice for pickups. [Native code](src/snes.asm) · [Gameplay with sound](downloads/Ridge-snes.mp4?raw=1)
 
 ### Macintosh II preview
 

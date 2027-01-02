@@ -116,7 +116,8 @@ export function soundtrack() {
   dsp(0x5d, 2);
   dsp(0x0c, 100);
   dsp(0x1c, 100);
-  for (const r of [0x2d, 0x3d, 0x4d, 0x5c]) dsp(r, 0);
+  // Consoles power on with random echo volume and feedback, so clear them too.
+  for (const r of [0x0d, 0x2c, 0x3c, 0x2d, 0x3d, 0x4d, 0x5c]) dsp(r, 0);
   // Sample, left, right, attack/decay, sustain/release.
   [
     [0, 58, 51, 0xab, 0x72],
