@@ -58,6 +58,8 @@ if (platform === "all") {
     atari5200: "scene-supercart.cfg",
     atari7800: "scene-souper.cfg",
     nes: "scene-mmc5.cfg",
+    // romdev looks for this name on every NES project with its own linker layout.
+    nesmmc3: "scene-mmc5.cfg",
     pce: "scene-hucard.cfg",
     c64: "scene-easyflash.cfg",
   };

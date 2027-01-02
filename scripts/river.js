@@ -4,12 +4,13 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { route } from "../src/world.js";
 export async function river({ platform, info, step, seq, call, out, video }) {
-  const md = platform === "genesis";
+  const md = platform === "genesis",
+    nes = platform === "nes" || platform === "nesmmc3";
   const turn = platform === "c64" ? ["b", "down"] : [md ? "a" : "b"],
     jump = md || platform === "c64" ? "b" : "a";
   const circle = info.views * info.framesPerView;
   // Keep the fox clear of the foreground tree in the orbit still.
-  const fraction = ["atari5200", "gametank", "nes", "atari7800", "lynx", "gba"].includes(platform)
+  const fraction = ["atari5200", "gametank", "nes", "nesmmc3", "atari7800", "lynx", "gba"].includes(platform)
     ? 0.75
     : 0.25;
   const orbitFrames = Math.round(info.views * fraction) * info.framesPerView;
@@ -51,6 +52,8 @@ export async function river({ platform, info, step, seq, call, out, video }) {
       ...(platform === "nes" ? [
         step(5, "select"), step(54), step(4, "b"), step(38),
         step(4, "b"), step(35), step(5, "select"), step(20),
+      ] : platform === "nesmmc3" ? [
+        step(5, "select"), step(90), step(5, "select"), step(20),
       ] : []),
       ...walk.slice(0, 19),
       step(20),
@@ -81,19 +84,26 @@ export async function river({ platform, info, step, seq, call, out, video }) {
     assert.equal(result.audio.silent, false);
   } else {
     await shot("start");
-    if (platform === "nes") {
+    if (nes) {
       const checkView = async (index, ...keys) => {
         await seq(step(4, ...keys), step(16));
         assert.equal((await mem("system_ram", 2, 1))[0], index);
       };
-      await checkView(60, "select");
+      const overhead = info.views;
+      await checkView(overhead, "select");
       await shot("aerial");
-      await checkView(61, "b");
-      await shot("aerial-east");
-      await checkView(62, "b");
-      await shot("aerial-west");
-      await checkView(60, "b");
-      await checkView(62, "left", "b");
+      if (info.aerialViews === 3) {
+        await checkView(overhead + 1, "b");
+        await shot("aerial-east");
+        await checkView(overhead + 2, "b");
+        await shot("aerial-west");
+        await checkView(overhead, "b");
+        await checkView(overhead + 2, "left", "b");
+      } else {
+        // One overhead view: B must leave the camera where it is.
+        await checkView(overhead, "b");
+        await checkView(overhead, "left", "b");
+      }
       await checkView(0, "select");
     }
     await seq(...walk.slice(0, 19), step(20));
@@ -115,6 +125,9 @@ export async function river({ platform, info, step, seq, call, out, video }) {
     await seq(
       step(circle - orbitFrames, ...turn),
       step(16),
+    );
+    if (nes) assert.equal((await mem("system_ram", 2, 1))[0], 0);
+    await seq(
       ...walk.slice(19),
       step(72),
     );
