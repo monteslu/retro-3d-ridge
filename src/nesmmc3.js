@@ -1,10 +1,9 @@
 // The NES build for flash carts that lack MMC5 extended attributes. MMC3 holds
 // 29 orbit views and one overhead view in 512 KiB of PRG and 256 KiB of CHR.
 import { readFileSync } from "node:fs";
-import { availableParallelism } from "node:os";
-import { Worker } from "node:worker_threads";
 import { heights, points, cell } from "./orchard.js";
 import { packFox } from "./nesmmc3-fox.js";
+import { renderViews } from "./nes-views.js";
 
 const sourceFile = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const ORBIT = 29,
@@ -13,34 +12,10 @@ const UI = 8 * VIEWS; // 1 KiB CHR bank with the crystals, HUD and shared fox ti
 const FOX_IDS = 0x1e00, // offset of the fox tables in every 16 KiB view bank
   FOX_BANKS = FOX_IDS + 15 * 240;
 
-// Clustering the tiles is slow, so draw several views at once.
-function renderViews() {
-  const views = [];
-  let next = 0;
-  const work = () =>
-    new Promise((done, fail) => {
-      const worker = new Worker(new URL("./nesmmc3-view.js", import.meta.url), {
-        workerData: { orbit: ORBIT },
-      });
-      const assign = () => {
-        if (next < VIEWS) worker.postMessage(next++);
-        else worker.terminate().then(done, fail);
-      };
-      worker.on("error", fail);
-      worker.on("message", ({ n, bank, chr }) => {
-        views[n] = { bank, chr };
-        assign();
-      });
-      assign();
-    });
-  const count = Math.max(1, Math.min(6, availableParallelism() - 1));
-  return Promise.all(Array.from({ length: count }, work)).then(() => views);
-}
-
 export async function makeProject() {
   const prg = Buffer.alloc(524288, 255),
     chr = Buffer.alloc(262144);
-  const views = await renderViews(),
+  const views = await renderViews(ORBIT, VIEWS),
     fox = packFox();
 
   // The first 28 tiles hold the crystals and HUD. The fox's most shared tiles

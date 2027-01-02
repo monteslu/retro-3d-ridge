@@ -1,4 +1,4 @@
-// Draw one camera view for MMC3. Without MMC5 extended attributes, each
+// Draw one camera view for the MMC3 and EverDrive N8 builds. Without MMC5 extended attributes, each
 // 16 x 16 block shares a palette and each half of the map shares 256 tiles.
 import { parentPort, workerData } from "node:worker_threads";
 import { render, heights } from "./orchard.js";

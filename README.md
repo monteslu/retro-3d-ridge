@@ -36,6 +36,7 @@ Select a system name for controls and implementation notes. Each animation opens
 | **[Commodore 64](#commodore-64)**<br>[ROM](downloads/Ridge-c64.crt?raw=1) · [Video](downloads/Ridge-c64.mp4?raw=1) | [<img src="previews/v2/c64.gif" width="320" alt="Commodore 64 camera rotation">](screenshots/c64/) | [<img src="screenshots/c64/water.png" width="320" alt="The fox wading on Commodore 64">](screenshots/c64/water.png) |
 | **[Game Boy](#original-game-boy)**<br>[ROM](downloads/Ridge-gb.gb?raw=1) · [Video](downloads/Ridge-gb.mp4?raw=1) | [<img src="previews/v2/gb.gif" width="320" alt="Game Boy camera rotation">](screenshots/gb/) | [<img src="screenshots/gb/water.png" width="320" alt="The fox wading on Game Boy">](screenshots/gb/water.png) |
 | **[NES](#nes)**<br>[ROM](downloads/Ridge-nes.nes?raw=1) · [Video](downloads/Ridge-nes.mp4?raw=1) | [<img src="previews/v2/nes-orbit-aerial.gif" width="320" alt="NES orbit and three overhead views">](screenshots/nes/) | [<img src="screenshots/nes/water.png" width="320" alt="The fox wading on NES">](screenshots/nes/water.png) |
+| **[NES · EverDrive N8](#nes-everdrive-n8)**<br>[ROM](downloads/Ridge-nesn8.nes?raw=1) · [Video](downloads/Ridge-nesn8.mp4?raw=1) | [<img src="previews/v2/nesn8.gif" width="320" alt="NES EverDrive N8 orbit and overhead view">](screenshots/nesn8/) | [<img src="screenshots/nesn8/water.png" width="320" alt="The fox wading on the EverDrive N8 version">](screenshots/nesn8/water.png) |
 | **[NES · MMC3](#nes-mmc3)**<br>[ROM](downloads/Ridge-nesmmc3.nes?raw=1) · [Video](downloads/Ridge-nesmmc3.mp4?raw=1) | [<img src="previews/v2/nesmmc3.gif" width="320" alt="NES MMC3 orbit and overhead view">](screenshots/nesmmc3/) | [<img src="screenshots/nesmmc3/water.png" width="320" alt="The fox wading on NES with MMC3">](screenshots/nesmmc3/water.png) |
 | **[Atari 7800](#atari-7800)**<br>[ROM](downloads/Ridge-atari7800.a78?raw=1) · [Video](downloads/Ridge-atari7800.mp4?raw=1) | [<img src="previews/v2/atari7800.gif" width="320" alt="Atari 7800 camera rotation">](screenshots/atari7800/) | [<img src="screenshots/atari7800/water.png" width="320" alt="The fox wading on Atari 7800">](screenshots/atari7800/water.png) |
 | **[Sega Master System](#master-system)**<br>[ROM](downloads/Ridge-sms.sms?raw=1) · [Video](downloads/Ridge-sms.mp4?raw=1) | [<img src="previews/v2/sms.gif" width="320" alt="Sega Master System camera rotation">](screenshots/sms/) | [<img src="screenshots/sms/water.png" width="320" alt="The fox wading on Sega Master System">](screenshots/sms/water.png) |
@@ -52,7 +53,7 @@ Select a system name for controls and implementation notes. Each animation opens
 | **[GameTank](#gametank)**<br>[ROM](downloads/Ridge-gametank.gtr?raw=1) · [Video](downloads/Ridge-gametank.mp4?raw=1) | [<img src="previews/v2/gametank.gif" width="320" alt="GameTank camera rotation">](screenshots/gametank/) | [<img src="screenshots/gametank/water.png" width="320" alt="The fox wading on GameTank">](screenshots/gametank/water.png) |
 | **[Game Boy Advance](#game-boy-advance)**<br>[ROM](downloads/Ridge-gba.gba?raw=1) · [Video](downloads/Ridge-gba.mp4?raw=1) | [<img src="previews/v2/gba.gif" width="320" alt="Game Boy Advance camera rotation">](screenshots/gba/) | [<img src="screenshots/gba/water.png" width="320" alt="The fox wading on Game Boy Advance">](screenshots/gba/water.png) |
 
-All captures come from romdev emulators. The [MMC3 version for NES](#nes-mmc3) also starts on an EverDrive N8. Other builds may be untested on physical hardware and flash cartridges. Both Mac applications require the [Mini vMac preview plugin](#macintosh-ii-preview).
+All captures come from romdev emulators. The NES versions for [EverDrive N8](#nes-everdrive-n8) and [MMC3](#nes-mmc3) also run on an original-model EverDrive N8. Other builds may be untested on physical hardware and flash cartridges. Both Mac applications require the [Mini vMac preview plugin](#macintosh-ii-preview).
 
 ## Build with romdev
 
@@ -127,6 +128,7 @@ On systems where the orchard looked small, the camera now gives the middle of th
 | [`c64`](src/c64.js) | EasyFlash | 60 | 3 | 3.59 s | 8 |
 | [`gb`](src/gb.js) | MBC5, DMG tilemaps | 64 | 5 | 5.36 s | 8 |
 | [`nes`](src/nes.js) | MMC5 | 60 | 4 | 3.99 s | 8 |
+| [`nesn8`](src/nesn8.js) | MMC5, no extended attributes | 40 | 6 | 3.99 s | 8 |
 | [`nesmmc3`](src/nesmmc3.js) | MMC3 | 29 | 9 | 4.34 s | 8 |
 | [`atari7800`](src/atari7800.js) | SOUPER | 30 | 8 | 4.00 s | 16 |
 | [`sms`](src/sms.js) | Sega mapper, Mode 4 VDP | 128 | 2 | 4.27 s | 8 |
@@ -195,15 +197,25 @@ Open the downloaded HTML in a browser to step through the 60 orbit views and thr
 
 On NES, [scrolling](src/nes-scroll.s) and [character drawing](src/nes-actors.s) are separate modules.
 
+### NES EverDrive N8
+
+Use this version on the original EverDrive N8, which cannot load the full [NES game](#nes). It has 40 ground views, one overhead view and the full fox with eight directions. The controls are the same. Select shows the overhead view.
+
+The game fits in 512 KiB of program ROM and 512 KiB of graphics. It uses MMC5 for bank switching and scanline interrupts, without extended attributes. Each 16 × 16 block shares a palette and each half of a map shares 256 tiles. On the N8 we tested, the landscape never appeared when each frame began with the background off. This version keeps it on and uses the interrupt to change tile banks partway down the screen.
+
+[Generator](src/nesn8.js) · [Native code](src/nesn8-main.s) · [Scrolling](src/nesn8-scroll.s) · [Character drawing](src/nesn8-actors.s) · [Gameplay with sound](downloads/Ridge-nesn8.mp4?raw=1)
+
+If the game shows a gray screen, the ROM may be stored in separate pieces on the SD card. In our test, files split this way failed to start and the same files stored in one piece worked. Back up the card, format it and copy the ROM first.
+
 ### NES MMC3
 
-This version is for flash carts that cannot run the full MMC5 game, such as the original EverDrive N8. The controls match the [MMC5 version](#nes). Select shows one overhead view.
+This version is for flash carts that support MMC3 but not MMC5. The controls match the [MMC5 version](#nes). Select shows one overhead view.
 
 The 512 KiB of program ROM and 256 KiB of graphics hold 29 ground views and the overhead map. MMC3 has no extended attributes, so each 16 × 16 block shares a palette. Each half of a map shares 256 tiles, and a scanline interrupt changes tile banks where the halves meet. The [view generator](src/nesmmc3-view.js) gives the most tiles to scenery the camera can reach. The [fox](src/nesmmc3-fox.js) has three poses and faces up, down, left or right. When walking diagonally he keeps the direction he was already facing.
 
 [Native code](src/nesmmc3-main.s) · [Scrolling](src/nesmmc3-scroll.s) · [Character drawing](src/nesmmc3-actors.s) · [Gameplay with sound](downloads/Ridge-nesmmc3.mp4?raw=1)
 
-If the game shows a gray screen on an EverDrive N8, the ROM may be stored in separate pieces on the SD card. In our test, files split this way failed to start and the same files stored in one piece worked. Back up the card, format it and copy the ROM first.
+If the game shows a gray screen on an EverDrive N8, see the [note about SD cards](#nes-everdrive-n8).
 
 ### Atari 7800
 

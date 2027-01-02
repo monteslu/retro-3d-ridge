@@ -45,6 +45,18 @@
     "format": "nes",
     "aerialViews": 1
   },
+  "nesn8": {
+    "fps": 60.099826520671044,
+    "stepFrames": 8,
+    "stepSeconds": 0.133111865094127,
+    "views": 40,
+    "framesPerView": 6,
+    "fullTurnSeconds": 3.99335595282381,
+    "sha256": "30585690bdb5459d300c2d45ddbaafd6e4a630f74c690f9df7cb20739ec436d5",
+    "controls": "D-pad moves, A jumps, B turns, Left+B reverses, Select toggles aerial mode, Start resets.",
+    "format": "nes",
+    "aerialViews": 1
+  },
   "snes": {
     "fps": 60.098811862348406,
     "stepFrames": 16,

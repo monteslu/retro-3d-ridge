@@ -5,12 +5,12 @@ import { resolve } from "node:path";
 import { route } from "../src/world.js";
 export async function river({ platform, info, step, seq, call, out, video }) {
   const md = platform === "genesis",
-    nes = platform === "nes" || platform === "nesmmc3";
+    nes = ["nes", "nesmmc3", "nesn8"].includes(platform);
   const turn = platform === "c64" ? ["b", "down"] : [md ? "a" : "b"],
     jump = md || platform === "c64" ? "b" : "a";
   const circle = info.views * info.framesPerView;
   // Keep the fox clear of the foreground tree in the orbit still.
-  const fraction = ["atari5200", "gametank", "nes", "nesmmc3", "atari7800", "lynx", "gba"].includes(platform)
+  const fraction = ["atari5200", "gametank", "nes", "nesmmc3", "nesn8", "atari7800", "lynx", "gba"].includes(platform)
     ? 0.75
     : 0.25;
   const orbitFrames = Math.round(info.views * fraction) * info.framesPerView;
@@ -52,7 +52,7 @@ export async function river({ platform, info, step, seq, call, out, video }) {
       ...(platform === "nes" ? [
         step(5, "select"), step(54), step(4, "b"), step(38),
         step(4, "b"), step(35), step(5, "select"), step(20),
-      ] : platform === "nesmmc3" ? [
+      ] : nes ? [
         step(5, "select"), step(90), step(5, "select"), step(20),
       ] : []),
       ...walk.slice(0, 19),

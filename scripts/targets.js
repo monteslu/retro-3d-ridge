@@ -12,7 +12,7 @@ export function target(id) {
     };
   }
   return {
-    platform: id === "maccolor" ? "mac" : id === "nesmmc3" ? "nes" : id,
+    platform: id === "maccolor" ? "mac" : ["nesmmc3", "nesn8"].includes(id) ? "nes" : id,
     boot: id === "amiga" ? 1600 : id === "c64" ? 250 : 150,
   };
 }
@@ -24,6 +24,7 @@ export const scoreOffset = {
   gba: 0x3f001,
   nes: 4,
   nesmmc3: 4,
+  nesn8: 4,
   snes: 12,
   gbc: 19,
   gb: 19,

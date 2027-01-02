@@ -60,6 +60,7 @@ if (platform === "all") {
     nes: "scene-mmc5.cfg",
     // romdev looks for this name on every NES project with its own linker layout.
     nesmmc3: "scene-mmc5.cfg",
+    nesn8: "scene-mmc5.cfg",
     pce: "scene-hucard.cfg",
     c64: "scene-easyflash.cfg",
   };
