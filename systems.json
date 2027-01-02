@@ -17,7 +17,7 @@
     "views": 128,
     "framesPerView": 2,
     "fullTurnSeconds": 4.2721675524917115,
-    "sha256": "3d120633f13a235caaff538ffa803c5b8373f8af69c22f79059c95bb36f72049",
+    "sha256": "97acf130746ec8fcae005f49050042b32d064a33dde0d86d2b42275c2648a2ea",
     "controls": "D-pad walks, 1 jumps, 2 turns, Left + 2 reverses, both buttons restart.",
     "format": "sms"
   },
